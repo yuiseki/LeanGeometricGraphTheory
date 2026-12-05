@@ -65,10 +65,9 @@ computation appears infeasible, report the measurement; do not use
 
 ## Status
 
-Repository bootstrap and API reconnaissance are in progress. No headline
-mathematical theorem is claimed yet. Each proved result, its `#print axioms`
-output, clean build result, and commit SHA will be appended here as the
-corresponding milestone is completed.
+Stage 0 is in progress and incomplete. No result about
+`LowerBound 28 7233`, `LowerBound 28 7234`, or `UpperBound 28 7234` is claimed.
+The current state and exact proved declarations are recorded below.
 
 ### Bootstrap verification (2026-12-05)
 
@@ -139,3 +138,34 @@ not a measurement. Memory growth is uncertain; a naive same-factor estimate
 would exceed the 8 GiB cap, so the `n=28` computation has not been started.
 Under the mission's stop condition, it awaits the requester's approval after
 review of this estimate.
+
+## Stage 0 milestone status (2026-12-05)
+
+Completed work is limited to the following:
+
+- A1 bridge: `leaps_generalPosition_iff`,
+  `leaps_mem_crossingPairs_iff`, and `leaps_crossings_eq`.
+- A1 external snapshot check: the source SHA matches `962d70e`; the separate
+  Lean v4.36.0 check proves five `Iff.rfl` equalities and prints their axiom
+  dependencies.
+- A2: `AbstractOrderType.ofPointSet` and its `leftCount`, `edgeLevel`, `ek`,
+  and `ekLe` agreements with LeanComputationalGeometry.
+- A3 symmetry partial: reflection preserves `ek`/`ekLe`; relabelling preserves
+  `leftCount`/`edgeLevel`. Relabel invariance of unordered `ek`/`ekLe` remains
+  open.
+- A4 arithmetic core: `k28_unique_edge_vector` proves uniqueness from the
+  published componentwise lower bounds and weighted sum. The derivation from
+  `crossings_add_sum_ek` and point-set `ekLe` values remains open.
+- Item 6 n=12 exact `gpI` and `countI` checker timing, with extrapolation above.
+
+`lake build` succeeds locally (2,912 jobs); `Axioms.lean` records all added
+headline declarations and their dependencies, limited to `[propext,
+Classical.choice, Quot.sound]` (the final numeric subtraction lemma has no
+axiom dependencies). The v4.36 compatibility script and timing source are
+reproducible using the commands in their adjacent documentation. Commits
+through `58d5bf2601b8cc841709799502e9061697734606` are pushed to `origin/main`.
+
+Still incomplete: abstract unordered-edge relabelling invariance; the
+point-set uniqueness theorem; and M1/M2/M3 interfaces. The n=28 computation
+has not been run. GitHub Actions for the latest commit is queued; prior
+commits have successful Actions runs.
