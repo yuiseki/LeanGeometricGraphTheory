@@ -1,0 +1,216 @@
+import LeanGeometricGraphTheory.LeapsBridge
+
+open ComputationalGeometry
+
+namespace LeanGeometricGraphTheory
+
+theorem not_all_equal_sign_three {u v w : ℝ} (hu : u ≠ 0)
+    (hpos : ¬ (0 < u ∧ 0 < v ∧ 0 < w))
+    (hneg : ¬ (u < 0 ∧ v < 0 ∧ w < 0)) :
+    ¬ (SignType.sign u = SignType.sign v ∧ SignType.sign v = SignType.sign w) := by
+  intro h
+  cases hs : SignType.sign u with
+  | zero => exact hu (sign_eq_zero_iff.mp hs)
+  | pos =>
+      have hv' : SignType.sign v = SignType.pos := h.1.symm.trans hs
+      have hw' : SignType.sign w = SignType.pos := h.2.symm.trans hv'
+      have hu1 : SignType.sign u = 1 := by simpa using hs
+      have hv1 : SignType.sign v = 1 := by simpa using hv'
+      have hw1 : SignType.sign w = 1 := by simpa using hw'
+      exact hpos ⟨sign_eq_one_iff.mp hu1, sign_eq_one_iff.mp hv1, sign_eq_one_iff.mp hw1⟩
+  | neg =>
+      have hv' : SignType.sign v = SignType.neg := h.1.symm.trans hs
+      have hw' : SignType.sign w = SignType.neg := h.2.symm.trans hv'
+      have hu1 : SignType.sign u = -1 := by simpa using hs
+      have hv1 : SignType.sign v = -1 := by simpa using hv'
+      have hw1 : SignType.sign w = -1 := by simpa using hw'
+      exact hneg ⟨sign_eq_neg_one_iff.mp hu1, sign_eq_neg_one_iff.mp hv1,
+        sign_eq_neg_one_iff.mp hw1⟩
+
+theorem not_all_equal_sign_four {u v w z : ℝ} (hu : u ≠ 0)
+    (hsum : u + v + w + z = 0) :
+    ¬ (SignType.sign u = SignType.sign v ∧ SignType.sign v = SignType.sign w ∧
+      SignType.sign w = SignType.sign z) := by
+  intro h
+  cases hs : SignType.sign u with
+  | zero => exact hu (sign_eq_zero_iff.mp hs)
+  | pos =>
+      have hv' : SignType.sign v = SignType.pos := h.1.symm.trans hs
+      have hw' : SignType.sign w = SignType.pos := h.2.1.symm.trans hv'
+      have hz' : SignType.sign z = SignType.pos := h.2.2.symm.trans hw'
+      have hu1 : SignType.sign u = 1 := by simpa using hs
+      have hv1 : SignType.sign v = 1 := by simpa using hv'
+      have hw1 : SignType.sign w = 1 := by simpa using hw'
+      have hz1 : SignType.sign z = 1 := by simpa using hz'
+      linarith [sign_eq_one_iff.mp hu1, sign_eq_one_iff.mp hv1,
+        sign_eq_one_iff.mp hw1, sign_eq_one_iff.mp hz1]
+  | neg =>
+      have hv' : SignType.sign v = SignType.neg := h.1.symm.trans hs
+      have hw' : SignType.sign w = SignType.neg := h.2.1.symm.trans hv'
+      have hz' : SignType.sign z = SignType.neg := h.2.2.symm.trans hw'
+      have hu1 : SignType.sign u = -1 := by simpa using hs
+      have hv1 : SignType.sign v = -1 := by simpa using hv'
+      have hw1 : SignType.sign w = -1 := by simpa using hw'
+      have hz1 : SignType.sign z = -1 := by simpa using hz'
+      linarith [sign_eq_neg_one_iff.mp hu1, sign_eq_neg_one_iff.mp hv1,
+        sign_eq_neg_one_iff.mp hw1, sign_eq_neg_one_iff.mp hz1]
+
+theorem sign_pos_iff {r : ℝ} : 0 < SignType.sign r ↔ 0 < r := by
+  have hpos : (0 : SignType) < SignType.pos := by decide
+  constructor
+  · intro h
+    have hs : SignType.sign r = SignType.pos := by
+      cases hsign : SignType.sign r <;> simp_all
+    have hs' : SignType.sign r = 1 := by simpa using hs
+    exact sign_eq_one_iff.mp hs'
+  · intro hr
+    rw [sign_pos hr]
+    decide
+
+/-- An acyclic uniform rank-three sign system. Its realization space is not
+asserted to be nonempty. -/
+structure AbstractOrderType (n : ℕ) where
+  /-- The orientation sign attached to each ordered triple. -/
+  χ : Fin n → Fin n → Fin n → SignType
+  /-- Swapping the first two entries negates the sign. -/
+  alternating₁₂ : ∀ i j k, χ j i k = -χ i j k
+  /-- Swapping the last two entries negates the sign. -/
+  alternating₂₃ : ∀ i j k, χ i k j = -χ i j k
+  /-- Exactly the triples of distinct indices have nonzero sign. -/
+  uniform : ∀ i j k, χ i j k ≠ 0 ↔ i ≠ j ∧ i ≠ k ∧ j ≠ k
+  /-- The three-term Grassmann--Plücker sign condition. -/
+  grassmannPlucker : ∀ a b c d e,
+    a ≠ b → a ≠ c → a ≠ d → a ≠ e → b ≠ c → b ≠ d → b ≠ e →
+    c ≠ d → c ≠ e → d ≠ e →
+    ¬ (χ a b c * χ a d e = -(χ a b d * χ a c e) ∧
+       -(χ a b d * χ a c e) = χ a b e * χ a c d)
+  /-- The four-element circuit signs cannot all agree; this is acyclicity. -/
+  acyclic : ∀ a b c d, a ≠ b → a ≠ c → a ≠ d → b ≠ c → b ≠ d → c ≠ d →
+    ¬ (χ b c d = -χ a c d ∧ -χ a c d = χ a b d ∧ χ a b d = -χ a b c)
+
+/-- The orientation signs of a real planar configuration form an abstract
+order type, without any converse realizability assertion. -/
+noncomputable def AbstractOrderType.ofPointSet {n : ℕ} (x : Fin n → Point2D)
+    (hx : NoThreeCollinear x) : AbstractOrderType n where
+  χ := ComputationalGeometry.orderType x
+  alternating₁₂ := ComputationalGeometry.orderType_swap₁₂ x
+  alternating₂₃ := ComputationalGeometry.orderType_swap₂₃ x
+  uniform := by
+    intro i j k
+    constructor
+    · intro h
+      have hijk : i ≠ j ∧ i ≠ k ∧ j ≠ k := by
+        by_contra hn
+        simp only [not_and_or, not_not] at hn
+        rcases hn with hij | hik | hjk
+        · subst j
+          simp [ComputationalGeometry.orderType] at h
+        · subst k
+          simp [ComputationalGeometry.orderType] at h
+        · subst k
+          simp [ComputationalGeometry.orderType] at h
+      exact hijk
+    · rintro ⟨hij, hik, hjk⟩
+      intro hzero
+      exact hx i j k hij hik hjk (sign_eq_zero_iff.mp hzero)
+  grassmannPlucker := by
+    intro a b c d e hab hac had hae hbc hbd hbe hcd hce hde hsign
+    have hterms : SignType.sign
+        (orient (x a) (x b) (x c) * orient (x a) (x d) (x e)) =
+        SignType.sign (-(orient (x a) (x b) (x d) * orient (x a) (x c) (x e))) ∧
+      SignType.sign (-(orient (x a) (x b) (x d) * orient (x a) (x c) (x e))) =
+        SignType.sign (orient (x a) (x b) (x e) * orient (x a) (x c) (x d)) := by
+      constructor
+      · simpa [ComputationalGeometry.orderType, sign_mul, Left.sign_neg] using hsign.1
+      · simpa [ComputationalGeometry.orderType, sign_mul, Left.sign_neg] using hsign.2
+    have hnonzero (i j k : Fin n) (hij : i ≠ j) (hik : i ≠ k) (hjk : j ≠ k) :
+        orient (x i) (x j) (x k) ≠ 0 := hx i j k hij hik hjk
+    exact not_all_equal_sign_three
+      (mul_ne_zero (hnonzero a b c hab hac hbc) (hnonzero a d e had hae hde))
+      (ComputationalGeometry.plucker_signs (x a) (x b) (x c) (x d) (x e)).1
+      (ComputationalGeometry.plucker_signs (x a) (x b) (x c) (x d) (x e)).2 hterms
+  acyclic := by
+    intro a b c d hab hac had hbc hbd hcd hsign
+    have hfour := ComputationalGeometry.orient_four (x a) (x b) (x c) (x d)
+    have hsum : orient (x b) (x c) (x d) + -orient (x a) (x c) (x d) +
+        orient (x a) (x b) (x d) + -orient (x a) (x b) (x c) = 0 := by
+      linarith [hfour]
+    have hsigns :
+        SignType.sign (orient (x b) (x c) (x d)) =
+          SignType.sign (-orient (x a) (x c) (x d)) ∧
+        SignType.sign (-orient (x a) (x c) (x d)) =
+          SignType.sign (orient (x a) (x b) (x d)) ∧
+        SignType.sign (orient (x a) (x b) (x d)) =
+          SignType.sign (-orient (x a) (x b) (x c)) := by
+      constructor
+      · simpa [ComputationalGeometry.orderType, Left.sign_neg] using hsign.1
+      constructor
+      · simpa [ComputationalGeometry.orderType, Left.sign_neg] using hsign.2.1
+      · simpa [ComputationalGeometry.orderType, Left.sign_neg] using hsign.2.2
+    exact not_all_equal_sign_four (hx b c d hbc hbd hcd) hsum hsigns
+
+namespace AbstractOrderType
+
+open Finset
+
+variable {n : ℕ}
+
+/-- Number of abstract points with positive sign to the left of an oriented pair. -/
+noncomputable def leftCount (A : AbstractOrderType n) (i j : Fin n) : ℕ :=
+  (univ.filter fun k => 0 < A.χ i j k).card
+
+/-- The smaller side count of an abstract edge. -/
+noncomputable def edgeLevel (A : AbstractOrderType n) (i j : Fin n) : ℕ :=
+  min (leftCount A i j) (leftCount A j i)
+
+/-- Each unordered abstract edge is listed once with its smaller-side count. -/
+noncomputable def kEdges (A : AbstractOrderType n) (k : ℕ) :
+    Finset (Fin n × Fin n) :=
+  univ.filter fun e => e.1 < e.2 ∧ edgeLevel A e.1 e.2 = k
+
+/-- Number of abstract edges at level `k`. -/
+noncomputable def ek (A : AbstractOrderType n) (k : ℕ) : ℕ := (kEdges A k).card
+
+/-- Number of abstract edges of level at most `k`. -/
+noncomputable def ekLe (A : AbstractOrderType n) (k : ℕ) : ℕ :=
+  ∑ j ∈ range (k + 1), ek A j
+
+theorem leftCount_ofPointSet {x : Fin n → Point2D} (hx : NoThreeCollinear x)
+    (i j : Fin n) :
+    leftCount (AbstractOrderType.ofPointSet x hx) i j =
+      ComputationalGeometry.leftCount x i j := by
+  classical
+  unfold leftCount ComputationalGeometry.leftCount
+  congr 1
+  ext k
+  simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+  change 0 < SignType.sign (orient (x i) (x j) (x k)) ↔
+    0 < orient (x i) (x j) (x k)
+  exact sign_pos_iff
+
+theorem edgeLevel_ofPointSet {x : Fin n → Point2D} (hx : NoThreeCollinear x)
+    (i j : Fin n) :
+    edgeLevel (AbstractOrderType.ofPointSet x hx) i j =
+      ComputationalGeometry.edgeLevel x i j := by
+  simp [edgeLevel, ComputationalGeometry.edgeLevel, leftCount_ofPointSet]
+
+theorem kEdges_ofPointSet {x : Fin n → Point2D} (hx : NoThreeCollinear x)
+    (k : ℕ) :
+    kEdges (AbstractOrderType.ofPointSet x hx) k = ComputationalGeometry.kEdges x k := by
+  classical
+  ext e
+  simp [kEdges, ComputationalGeometry.kEdges, edgeLevel_ofPointSet]
+
+theorem ek_ofPointSet {x : Fin n → Point2D} (hx : NoThreeCollinear x)
+    (k : ℕ) :
+    ek (AbstractOrderType.ofPointSet x hx) k = ComputationalGeometry.ek x k := by
+  simp [ek, ComputationalGeometry.ek, kEdges_ofPointSet]
+
+theorem ekLe_ofPointSet {x : Fin n → Point2D} (hx : NoThreeCollinear x)
+    (k : ℕ) :
+    ekLe (AbstractOrderType.ofPointSet x hx) k = ComputationalGeometry.ekLe x k := by
+  simp [ekLe, ComputationalGeometry.ekLe, ek_ofPointSet]
+
+end AbstractOrderType
+
+end LeanGeometricGraphTheory

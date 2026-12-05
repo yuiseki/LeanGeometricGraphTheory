@@ -95,3 +95,12 @@ Proved in `LeanGeometricGraphTheory/LeapsBridge.lean`:
 
 The focused target and `Axioms.lean` pass. Their exact axiom lists are recorded
 by the `#print axioms` commands in `LeanGeometricGraphTheory/Axioms.lean`.
+
+### Milestone A, item 2 (partial)
+
+Defined an acyclic uniform rank-3 sign system and proved that every
+`NoThreeCollinear` point set induces one. Its abstract left-side counts,
+edge levels, `e_k`, and `E_{<=k}` agree with the corresponding
+LeanComputationalGeometry definitions on realized configurations. Item 3
+(invariance under isomorphism) and later items remain incomplete; this is not
+yet completion of Milestone A.

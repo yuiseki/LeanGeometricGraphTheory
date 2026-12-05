@@ -1,1 +1,2 @@
 import LeanGeometricGraphTheory.LeapsBridge
+import LeanGeometricGraphTheory.AbstractOrderType

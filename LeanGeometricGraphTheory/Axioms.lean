@@ -1,5 +1,12 @@
 import LeanGeometricGraphTheory.LeapsBridge
+import LeanGeometricGraphTheory.AbstractOrderType
 
 #print axioms LeanGeometricGraphTheory.leaps_generalPosition_iff
 #print axioms LeanGeometricGraphTheory.leaps_mem_crossingPairs_iff
 #print axioms LeanGeometricGraphTheory.leaps_crossings_eq
+#print axioms LeanGeometricGraphTheory.AbstractOrderType.ofPointSet
+#print axioms LeanGeometricGraphTheory.AbstractOrderType.leftCount_ofPointSet
+#print axioms LeanGeometricGraphTheory.AbstractOrderType.edgeLevel_ofPointSet
+#print axioms LeanGeometricGraphTheory.AbstractOrderType.kEdges_ofPointSet
+#print axioms LeanGeometricGraphTheory.AbstractOrderType.ek_ofPointSet
+#print axioms LeanGeometricGraphTheory.AbstractOrderType.ekLe_ofPointSet
