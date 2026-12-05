@@ -16,3 +16,11 @@ rev = "4b1c929238ea582d956a5de8214277f9c467db0a"
 [[lean_lib]]
 name = "LeanGeometricGraphTheory"
 globs = ["LeanGeometricGraphTheory.*"]
+
+[[lean_lib]]
+name = "LeapsInBounds"
+globs = ["LeapsInBounds.*"]
+
+[[lean_lib]]
+name = "Axioms"
+globs = ["LeanGeometricGraphTheory.Axioms"]

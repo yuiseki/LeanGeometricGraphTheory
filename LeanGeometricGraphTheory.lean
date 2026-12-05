@@ -1,1 +1,1 @@
-import LeanGeometricGraphTheory.Foundations
+import LeanGeometricGraphTheory.LeapsBridge

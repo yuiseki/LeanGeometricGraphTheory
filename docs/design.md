@@ -80,3 +80,18 @@ corresponding milestone is completed.
 - The copied Leaps statement file currently has the same SHA-256 as the source
   at the recorded Leaps commit: `442eefac4cf7425b1e095101c0184b6b803e721fc99c50bc69c103d0b149bdea`.
 - No new mathematical theorem is claimed by this bootstrap.
+
+### Milestone A, item 1
+
+Proved in `LeanGeometricGraphTheory/LeapsBridge.lean`:
+
+- `pairToPoint` identifies `ℝ × ℝ` with the existing `Point2D` coordinates;
+  `pairToPointAffine` preserves affine combinations and segments.
+- `leaps_generalPosition_iff` proves the external `GeneralPosition` predicate
+  iff injectivity and the existing `NoThreeCollinear` predicate.
+- `leaps_mem_crossingPairs_iff` identifies the segment-intersection
+  predicates, including endpoint semantics from the source definition.
+- `leaps_crossings_eq` proves equality of the two finite crossing counts.
+
+The focused target and `Axioms.lean` pass. Their exact axiom lists are recorded
+by the `#print axioms` commands in `LeanGeometricGraphTheory/Axioms.lean`.

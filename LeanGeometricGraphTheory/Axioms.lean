@@ -1,0 +1,5 @@
+import LeanGeometricGraphTheory.LeapsBridge
+
+#print axioms LeanGeometricGraphTheory.leaps_generalPosition_iff
+#print axioms LeanGeometricGraphTheory.leaps_mem_crossingPairs_iff
+#print axioms LeanGeometricGraphTheory.leaps_crossings_eq
