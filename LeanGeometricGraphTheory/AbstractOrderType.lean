@@ -277,6 +277,70 @@ theorem ekLe_reflect (A : AbstractOrderType n) (k : ℕ) :
     ekLe (reflect A) k = ekLe A k := by
   simp [ekLe, ek_reflect]
 
+/-- Counting each abstract edge in both directions gives twice `ek`. -/
+theorem two_mul_ek (A : AbstractOrderType n) (k : ℕ) :
+    2 * ek A k =
+      (univ.filter fun e : Fin n × Fin n =>
+        e.1 ≠ e.2 ∧ edgeLevel A e.1 e.2 = k).card := by
+  classical
+  have hset : (univ.filter fun e : Fin n × Fin n =>
+      e.1 ≠ e.2 ∧ edgeLevel A e.1 e.2 = k) =
+      kEdges A k ∪ (kEdges A k).image Prod.swap := by
+    ext e
+    simp only [mem_filter, mem_univ, true_and, mem_union, mem_image,
+      kEdges, mem_univ, true_and]
+    constructor
+    · rintro ⟨hne, hk⟩
+      rcases lt_or_gt_of_ne hne with h | h
+      · exact Or.inl ⟨h, hk⟩
+      · exact Or.inr ⟨e.swap, ⟨h, by simpa [edgeLevel, Nat.min_comm] using hk⟩,
+          Prod.swap_swap e⟩
+    · rintro (⟨h, hk⟩ | ⟨e', ⟨h, hk⟩, rfl⟩)
+      · exact ⟨h.ne, hk⟩
+      · exact ⟨h.ne', by simpa [edgeLevel, Nat.min_comm] using hk⟩
+  rw [hset, card_union_of_disjoint,
+    card_image_of_injective _ Prod.swap_injective, ek]
+  · ring
+  · rw [disjoint_left]
+    intro e he he'
+    obtain ⟨e', he'', rfl⟩ := mem_image.mp he'
+    simp only [kEdges, mem_filter, mem_univ, true_and] at he he''
+    exact (not_lt_of_ge he.1.le) he''.1
+
+/-- Abstract `e_k` is unchanged by any relabelling of the ground set. -/
+theorem ek_relabel (A : AbstractOrderType n) (σ : Equiv.Perm (Fin n)) (k : ℕ) :
+    ek (relabel A σ) k = ek A k := by
+  classical
+  have hlevel : ∀ i j, edgeLevel (relabel A σ) i j = edgeLevel A (σ i) (σ j) :=
+    fun i j => edgeLevel_relabel A σ i j
+  have hc :
+      (univ.filter fun e : Fin n × Fin n =>
+        e.1 ≠ e.2 ∧ edgeLevel (relabel A σ) e.1 e.2 = k).card =
+      (univ.filter fun e : Fin n × Fin n =>
+        e.1 ≠ e.2 ∧ edgeLevel A e.1 e.2 = k).card := by
+    refine card_bij (fun e _ => (σ e.1, σ e.2)) ?_ ?_ ?_
+    · intro e he
+      rw [mem_filter] at he ⊢
+      rw [hlevel] at he
+      exact ⟨mem_univ _, σ.injective.ne he.2.1, he.2.2⟩
+    · intro e _ e' _ h
+      simp only [Prod.mk.injEq] at h
+      exact Prod.ext (σ.injective h.1) (σ.injective h.2)
+    · intro e he
+      refine ⟨(σ.symm e.1, σ.symm e.2), ?_, by simp⟩
+      rw [mem_filter] at he ⊢
+      refine ⟨mem_univ _, σ.symm.injective.ne he.2.1, ?_⟩
+      rw [hlevel]
+      simpa using he.2.2
+  have h1 := two_mul_ek (relabel A σ) k
+  have h2 := two_mul_ek A k
+  omega
+
+/-- Abstract cumulative edge counts are unchanged by relabelling. -/
+theorem ekLe_relabel (A : AbstractOrderType n) (σ : Equiv.Perm (Fin n)) (k : ℕ) :
+    ekLe (relabel A σ) k = ekLe A k := by
+  simp [ekLe, ek_relabel]
+
 theorem leftCount_ofPointSet {x : Fin n → Point2D} (hx : NoThreeCollinear x)
     (i j : Fin n) :
     leftCount (AbstractOrderType.ofPointSet x hx) i j =

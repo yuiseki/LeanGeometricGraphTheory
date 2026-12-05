@@ -19,6 +19,9 @@ import LeanGeometricGraphTheory.K28Arithmetic
 #print axioms LeanGeometricGraphTheory.AbstractOrderType.ekLe_reflect
 #print axioms LeanGeometricGraphTheory.AbstractOrderType.leftCount_relabel
 #print axioms LeanGeometricGraphTheory.AbstractOrderType.edgeLevel_relabel
+#print axioms LeanGeometricGraphTheory.AbstractOrderType.two_mul_ek
+#print axioms LeanGeometricGraphTheory.AbstractOrderType.ek_relabel
+#print axioms LeanGeometricGraphTheory.AbstractOrderType.ekLe_relabel
 #print axioms LeanGeometricGraphTheory.k28LowerBounds_weighted
 #print axioms LeanGeometricGraphTheory.k28_unique_edge_vector
 #print axioms LeanGeometricGraphTheory.k28_crossing_expression_at_lower_bounds

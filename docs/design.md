@@ -99,16 +99,16 @@ against the byte-identical Leaps statement snapshot, after building the
 official statement module at the pinned source commit. Its reproducible
 command and axiom output are in `compat/leaps-in-bounds-v4.36/README.md`.
 
-### Milestone A, item 2 (partial)
+### Milestone A, item 2 (partial; abstract symmetry completed)
 
 Defined an acyclic uniform rank-3 sign system and proved that every
 `NoThreeCollinear` point set induces one. Its abstract left-side counts,
 edge levels, `e_k`, and `E_{<=k}` agree with the corresponding
 LeanComputationalGeometry definitions on realized configurations. Global
-sign negation now preserves abstract `e_k` and `E_{<=k}`. Relabelling is
-proved for `leftCount` and `edgeLevel`, while invariance of unordered `e_k`
-and `E_{<=k}` under relabelling remains open. Item 3 and later items remain
-incomplete; this is not completion of Milestone A.
+sign negation and relabelling preserve abstract `e_k` and `E_{<=k}`. The
+relabel proof counts each undirected edge in both orientations. The full
+Milestone A remains incomplete pending point-set uniqueness and the M1/M2/M3
+interfaces.
 
 ### Milestone A, item 4 (arithmetic core only)
 
@@ -150,9 +150,8 @@ Completed work is limited to the following:
   dependencies.
 - A2: `AbstractOrderType.ofPointSet` and its `leftCount`, `edgeLevel`, `ek`,
   and `ekLe` agreements with LeanComputationalGeometry.
-- A3 symmetry partial: reflection preserves `ek`/`ekLe`; relabelling preserves
-  `leftCount`/`edgeLevel`. Relabel invariance of unordered `ek`/`ekLe` remains
-  open.
+- A3 symmetry: reflection and relabelling preserve abstract `ek`/`ekLe`;
+  point-set count agreements are given by `ek_ofPointSet` and `ekLe_ofPointSet`.
 - A4 arithmetic core: `k28_unique_edge_vector` proves uniqueness from the
   published componentwise lower bounds and weighted sum. The derivation from
   `crossings_add_sum_ek` and point-set `ekLe` values remains open.
