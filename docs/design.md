@@ -324,6 +324,22 @@ with proof that point-set edge levels correspond to critical swaps. No
 Theorem 2 bound `L₀,...,L₁₁` is claimed proved by this repository yet. The
 2011 `L₁₂=314` strengthening remains explicitly out of scope.
 
+### Halfperiod start rotation (partial, updated 2026-12-06)
+
+The start-rotation proof has been started without changing the existing
+Proposition 5 declaration. `AdjacentSwap.reverse` reflects a swap at
+zero-based position `p` in a length-`n` list to position `n - 2 - p`.
+`SimpleHalfperiod.extendedStates` extends the path through two halfperiods by
+following the original states and then the reversed states. The midpoint
+agrees, every transition in the extended path is an adjacent swap, and a
+window beginning at any `u ≤ choose n 2` ends at the reverse of its initial
+state (`rotatedStates_endpoint`).
+
+This does not yet construct a normalized `SimpleHalfperiod` from the window.
+The label bijection, event reindexing and crossed-pair uniqueness, and
+`criticalCountLE` invariance under rotation remain unproved. Consequently no
+start-rotation theorem or critical-count preservation is claimed complete.
+
 ### Proposition 5 potential proof (completed 2026-12-06)
 
 The source uses one-based swap position `k` and counts a swap in a permutation

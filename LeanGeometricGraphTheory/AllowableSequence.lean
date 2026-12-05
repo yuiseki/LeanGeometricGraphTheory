@@ -24,6 +24,27 @@ theorem map {α β : Type*} {p : ℕ} {before after : List α}
   · simp [hb, List.map_append]
   · simp [ha, List.map_append]
 
+/-- Reversing both states of an adjacent swap reflects its zero-based
+position across the list: `p` becomes `n - 2 - p`. -/
+theorem reverse {α : Type*} {p n : ℕ} {before after : List α}
+    (h : AdjacentSwap p before after)
+    (hlen : before.length = n) :
+    AdjacentSwap (n - 2 - p) before.reverse after.reverse := by
+  rcases h with ⟨pre, a, b, suffix, hp, hb, ha⟩
+  have hlen' : pre.length + 2 + suffix.length = n := by
+    rw [hb] at hlen
+    simp only [List.length_append, List.length_cons, List.length_nil] at hlen
+    omega
+  have hpos : suffix.length = n - 2 - p := by omega
+  refine ⟨suffix.reverse, b, a, pre.reverse, ?_, ?_, ?_⟩
+  · simpa using hpos
+  · rw [hb]
+    simp only [List.reverse_append, List.reverse_cons, List.reverse_nil]
+    simp [List.append_assoc]
+  · rw [ha]
+    simp only [List.reverse_append, List.reverse_cons, List.reverse_nil]
+    simp [List.append_assoc]
+
 theorem prefix_at_boundary {α : Type*} {p : ℕ} {before after : List α}
     (h : AdjacentSwap p before after) :
     ∃ (pre : List α) (a b : α), pre.length = p ∧
@@ -93,6 +114,13 @@ theorem countP_take_le_of_boundary {α : Type*} {p : ℕ}
 
 end AdjacentSwap
 
+/-- The predicate defining a `(≤ k)`-critical boundary is invariant under
+reflection of the boundary number in a length-`n` sequence. -/
+theorem criticalBoundary_reflect (n r k : ℕ) (hr : r ≤ n) :
+    (n - r ≤ k ∨ n - (n - r) ≤ k) ↔ (r ≤ k ∨ n - r ≤ k) := by
+  rw [Nat.sub_sub_self hr]
+  exact Or.comm
+
 /-- A finite simple allowable sequence (halfperiod), represented by its
 permutation states and adjacent swaps. `crossed` records the unordered pair
 swapped at each event in increasing label order. The endpoint and pair-once
@@ -118,6 +146,117 @@ structure SimpleHalfperiod (n : ℕ) where
 namespace SimpleHalfperiod
 
 variable {n : ℕ}
+
+/-- The two-halfperiod extension: after the original halfperiod, continue
+from its reversed endpoint by reversing every state. -/
+def extendedStates (H : SimpleHalfperiod n) (i : ℕ)
+    (hi : i ≤ 2 * Nat.choose n 2) : List (Fin n) :=
+  let m := Nat.choose n 2
+  if h : i ≤ m then H.states ⟨i, by omega⟩
+  else (H.states ⟨i - m, by omega⟩).reverse
+
+theorem extendedStates_connection (H : SimpleHalfperiod n) :
+    H.extendedStates (Nat.choose n 2) (by omega) =
+      (H.extendedStates 0 (by omega)).reverse := by
+  let m := Nat.choose n 2
+  have hmidx : (⟨m, by omega⟩ : Fin (m + 1)) = Fin.last m := by
+    apply Fin.ext
+    rfl
+  dsimp [extendedStates, m]
+  rw [dif_pos (by omega), hmidx, H.ends_at_reverse, H.starts_at_identity]
+
+theorem extendedStates_adjacent (H : SimpleHalfperiod n)
+    (i : ℕ) (hi : i < 2 * Nat.choose n 2) :
+    ∃ p, AdjacentSwap p (H.extendedStates i (by omega))
+      (H.extendedStates (i + 1) (by omega)) := by
+  let m := Nat.choose n 2
+  by_cases hfirst : i < m
+  · let e : Fin m := ⟨i, hfirst⟩
+    refine ⟨(H.positions e).val, ?_⟩
+    have hi1 : i + 1 ≤ m := by omega
+    have hleft : H.extendedStates i (by omega) =
+        H.states (Fin.castSucc e) := by
+      simp only [extendedStates]
+      split_ifs with h
+      · rfl
+      · omega
+    have hright : H.extendedStates (i + 1) (by omega) =
+        H.states e.succ := by
+      simp only [extendedStates]
+      split_ifs with h
+      · rfl
+      · omega
+    rw [hleft, hright]
+    exact H.adjacent_event e
+  · have him : m ≤ i := by omega
+    let j : Fin m := ⟨i - m, by omega⟩
+    have hlen : (H.states (Fin.castSucc j)).length = n := by
+      have hp := H.states_are_permutations (Fin.castSucc j)
+      rw [hp.length_eq]
+      simp
+    have hrev := (H.adjacent_event j).reverse hlen
+    have hleft : H.extendedStates i (by omega) =
+        (H.states (Fin.castSucc j)).reverse := by
+      by_cases hieq : i = m
+      · subst i
+        have hj : j = ⟨0, by omega⟩ := by apply Fin.ext; simp [j]
+        subst j
+        have hmidx : (⟨m, by omega⟩ : Fin (m + 1)) = Fin.last m := by
+          apply Fin.ext
+          rfl
+        simp [extendedStates, m, hmidx, H.ends_at_reverse,
+          H.starts_at_identity]
+      · have hgt : m < i := by omega
+        simp [extendedStates, m, Nat.not_le_of_gt hgt, j]
+    have hright : H.extendedStates (i + 1) (by omega) =
+        (H.states j.succ).reverse := by
+      have hgt : m < i + 1 := by omega
+      have hjval : (i + 1) - m = j.val + 1 := by simp [j]; omega
+      simp [extendedStates, m, Nat.not_le_of_gt hgt, j, hjval]
+    refine ⟨n - 2 - (H.positions j).val, ?_⟩
+    simpa [hleft, hright] using hrev
+
+/-- The second half of the doubled path is the reverse of its first half,
+including the shared midpoint. -/
+theorem extendedStates_rotate_endpoint (H : SimpleHalfperiod n)
+    (u : ℕ) (hu : u ≤ Nat.choose n 2) :
+    H.extendedStates (u + Nat.choose n 2) (by omega) =
+      (H.extendedStates u (by omega)).reverse := by
+  by_cases hu0 : u = 0
+  · subst u
+    simpa [Nat.add_comm] using H.extendedStates_connection
+  · have hmid : Nat.choose n 2 < u + Nat.choose n 2 := by omega
+    have huBound : u + Nat.choose n 2 ≤
+        2 * Nat.choose n 2 := by omega
+    have huFirst : u < Nat.choose n 2 + 1 := by omega
+    have hleft : H.extendedStates (u + Nat.choose n 2) huBound =
+        (H.states ⟨u, huFirst⟩).reverse := by
+      simp only [extendedStates]
+      split_ifs with h
+      · omega
+      · apply congrArg List.reverse
+        apply congrArg H.states
+        apply Fin.ext
+        change u + Nat.choose n 2 - Nat.choose n 2 = u
+        omega
+    have hright : H.extendedStates u (by omega) =
+        H.states ⟨u, huFirst⟩ := by
+      simp only [extendedStates]
+      split_ifs; congr 1
+    rw [hleft, hright]
+
+/-- States in the halfperiod window beginning at `u`. -/
+def rotatedStates (H : SimpleHalfperiod n) (u : ℕ)
+    (hu : u ≤ Nat.choose n 2) :
+    Fin (Nat.choose n 2 + 1) → List (Fin n) := fun i =>
+  H.extendedStates (u + i.val) (by omega)
+
+theorem rotatedStates_endpoint (H : SimpleHalfperiod n)
+    (u : ℕ) (hu : u ≤ Nat.choose n 2) :
+    H.rotatedStates u hu (Fin.last _) =
+      (H.rotatedStates u hu 0).reverse := by
+  have h := H.extendedStates_rotate_endpoint u hu
+  simpa [rotatedStates] using h
 
 /-- The potential counting labels from `B` in the first `r` positions of a
 halfperiod state. -/

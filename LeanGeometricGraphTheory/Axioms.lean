@@ -36,6 +36,8 @@ import LeanGeometricGraphTheory.AllowableSequence
 #print axioms LeanGeometricGraphTheory.k28_c1_zero
 #print axioms LeanGeometricGraphTheory.SimpleHalfperiod.criticalCountLE
 #print axioms LeanGeometricGraphTheory.AdjacentSwap.map
+#print axioms LeanGeometricGraphTheory.AdjacentSwap.reverse
+#print axioms LeanGeometricGraphTheory.criticalBoundary_reflect
 #print axioms LeanGeometricGraphTheory.AdjacentSwap.prefix_at_boundary
 #print axioms LeanGeometricGraphTheory.AdjacentSwap.suffix_at_boundary
 #print axioms LeanGeometricGraphTheory.AdjacentSwap.countP_take_eq_of_not_boundary
@@ -51,6 +53,10 @@ import LeanGeometricGraphTheory.AllowableSequence
 #print axioms LeanGeometricGraphTheory.SimpleHalfperiod.proposition5_iff_subtraction_form
 #print axioms LeanGeometricGraphTheory.SimpleHalfperiod.isCriticalLE_mono
 #print axioms LeanGeometricGraphTheory.SimpleHalfperiod.criticalCountLE_mono
+#print axioms LeanGeometricGraphTheory.SimpleHalfperiod.extendedStates_connection
+#print axioms LeanGeometricGraphTheory.SimpleHalfperiod.extendedStates_adjacent
+#print axioms LeanGeometricGraphTheory.SimpleHalfperiod.extendedStates_rotate_endpoint
+#print axioms LeanGeometricGraphTheory.SimpleHalfperiod.rotatedStates_endpoint
 #print axioms LeanGeometricGraphTheory.IsVectorB
 #print axioms LeanGeometricGraphTheory.decideIsVectorB
 #print axioms LeanGeometricGraphTheory.m1_lowerBound_7234
