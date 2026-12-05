@@ -36,6 +36,8 @@ import LeanGeometricGraphTheory.AllowableSequence
 #print axioms LeanGeometricGraphTheory.k28_c1_zero
 #print axioms LeanGeometricGraphTheory.SimpleHalfperiod.criticalCountLE
 #print axioms LeanGeometricGraphTheory.AdjacentSwap.map
+#print axioms LeanGeometricGraphTheory.AdjacentSwap.prefix_at_boundary
+#print axioms LeanGeometricGraphTheory.AdjacentSwap.suffix_at_boundary
 #print axioms LeanGeometricGraphTheory.SimpleHalfperiod.isCriticalLE_mono
 #print axioms LeanGeometricGraphTheory.SimpleHalfperiod.criticalCountLE_mono
 #print axioms LeanGeometricGraphTheory.IsVectorB

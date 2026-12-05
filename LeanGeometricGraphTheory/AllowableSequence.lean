@@ -23,6 +23,32 @@ theorem map {α β : Type*} {p : ℕ} {before after : List α}
   · simp [hb, List.map_append]
   · simp [ha, List.map_append]
 
+theorem prefix_at_boundary {α : Type*} {p : ℕ} {before after : List α}
+    (h : AdjacentSwap p before after) :
+    ∃ (pre : List α) (a b : α), pre.length = p ∧
+      before.take (p + 1) = pre ++ [a] ∧
+      after.take (p + 1) = pre ++ [b] := by
+  rcases h with ⟨pre, a, b, suffix, hp, hb, ha⟩
+  refine ⟨pre, a, b, hp, ?_, ?_⟩
+  · rw [hb]
+    simp [List.take_append, hp]
+  · rw [ha]
+    simp [List.take_append, hp]
+
+theorem suffix_at_boundary {α : Type*} {p : ℕ} {before after : List α}
+    (h : AdjacentSwap p before after) :
+    ∃ (pre : List α) (a b : α) (suffix : List α), pre.length = p ∧
+      before.drop (p + 1) = b :: suffix ∧
+      after.drop (p + 1) = a :: suffix := by
+  rcases h with ⟨pre, a, b, suffix, hp, hb, ha⟩
+  have hdrop : pre.drop (p + 1) = [] :=
+    List.drop_eq_nil_of_le (by omega)
+  refine ⟨pre, a, b, suffix, hp, ?_, ?_⟩
+  · rw [hb]
+    simp [List.drop_append, hp, hdrop]
+  · rw [ha]
+    simp [List.drop_append, hp, hdrop]
+
 end AdjacentSwap
 
 /-- A finite simple allowable sequence (halfperiod), represented by its

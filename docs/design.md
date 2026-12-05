@@ -324,6 +324,25 @@ with proof that point-set edge levels correspond to critical swaps. No
 Theorem 2 bound `L₀,...,L₁₁` is claimed proved by this repository yet. The
 2011 `L₁₂=314` strengthening remains explicitly out of scope.
 
+### Proposition 5 focused work (updated 2026-12-06)
+
+The source uses one-based swap position `k` and counts a swap in a permutation
+subsequence by its final permutation index. Thus the three intervals in
+Proposition 5 correspond to event indices `0 ≤ i < s`, `s ≤ i < t`, and
+`t ≤ i < choose n 2`, respectively. In `AdjacentSwap`, the same boundary is
+the zero-based list position `k-1`. `AdjacentSwap.prefix_at_boundary` now
+proves that the length-`k` prefix changes from `pre ++ [a]` to `pre ++ [b]`;
+`suffix_at_boundary` proves that the complementary suffix changes from
+`b :: suffix` to `a :: suffix`. Both theorems are in the axiom audit.
+
+These local identities do not complete Proposition 5. The remaining required
+step is an interval-crossing counting lemma: each element of the source set
+`U` must be assigned injectively to a distinct position-`k` swap before state
+`s`, and each element of `V` to a distinct position-`n-k` swap in `(s,t]` or
+position-`k` swap after `t`. The set-cardinality estimate
+`|V| ≥ k - ((n - 2k) + |U|)` then gives the proposition. No Lean theorem for
+that interval assignment or for Proposition 5 itself is currently claimed.
+
 The 2008 paper states its circular-sequence/halfperiod correspondence as
 Goodman–Pollack's theorem and then uses generalized configurations. Our Lean
 interface should work directly with finite halfperiods; the only geometric
