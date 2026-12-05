@@ -1,5 +1,6 @@
 import LeanGeometricGraphTheory.LeapsBridge
 import LeanGeometricGraphTheory.AbstractOrderType
+import LeanGeometricGraphTheory.K28Arithmetic
 
 #print axioms LeanGeometricGraphTheory.leaps_generalPosition_iff
 #print axioms LeanGeometricGraphTheory.leaps_mem_crossingPairs_iff
@@ -18,3 +19,6 @@ import LeanGeometricGraphTheory.AbstractOrderType
 #print axioms LeanGeometricGraphTheory.AbstractOrderType.ekLe_reflect
 #print axioms LeanGeometricGraphTheory.AbstractOrderType.leftCount_relabel
 #print axioms LeanGeometricGraphTheory.AbstractOrderType.edgeLevel_relabel
+#print axioms LeanGeometricGraphTheory.k28LowerBounds_weighted
+#print axioms LeanGeometricGraphTheory.k28_unique_edge_vector
+#print axioms LeanGeometricGraphTheory.k28_crossing_expression_at_lower_bounds

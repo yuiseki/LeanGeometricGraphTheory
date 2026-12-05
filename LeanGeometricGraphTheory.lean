@@ -1,2 +1,3 @@
 import LeanGeometricGraphTheory.LeapsBridge
 import LeanGeometricGraphTheory.AbstractOrderType
+import LeanGeometricGraphTheory.K28Arithmetic

@@ -106,3 +106,32 @@ sign negation now preserves abstract `e_k` and `E_{<=k}`. Relabelling is
 proved for `leftCount` and `edgeLevel`, while invariance of unordered `e_k`
 and `E_{<=k}` under relabelling remains open. Item 3 and later items remain
 incomplete; this is not completion of Milestone A.
+
+### Milestone A, item 4 (arithmetic core only)
+
+Recorded the lower-bound vector `(3, 9, 18, 30, 45, 63, 84, 108, 135, 167,
+205, 249, 314)` and proved in Lean that its weighted sum under coefficients
+`25 - 2k` is `9690`. The paper's cumulative-edge identity adds the constant
+`-2457`, giving `7233`; the arithmetic uniqueness lemma proves that these
+lower bounds plus weighted sum `9690` force the vector exactly. The source is
+Ábrego et al., arXiv:1102.5065: inequality (2), p. 2 for `k ≤ 11`; Theorem 2,
+§5 (pp. 10–11) for `k = 12`; and identity (3), p. 3 for the cumulative-edge
+coefficients and constant. The point-set crossing-identity connection to
+these cumulative counts remains unproved, so item 4 is not complete.
+
+### Stage 0, item 6 timing
+
+`research/SmallWitnessTiming.lean` checks the general-position predicate and
+the exact crossing count for 12 integer points on the parabola, using the
+pinned `gpI` and `countI` checker with kernel `decide` (no `native_decide`).
+`lake env lean research/SmallWitnessTiming.lean`, under the mandated cgroup
+limits, completed in 14.95 seconds wall time, 13.08 seconds user CPU, and
+3,855,852 KiB peak RSS. The first run hit Lean's default recursion-depth limit
+after 3.32 seconds; raising `maxRecDepth` to 10,000 allowed the proof to finish.
+Scaling only the observed CPU time by `C(28,4)/C(12,4) = 20475/495` gives a
+rough estimate of 619 seconds (about 10.3 minutes) for the crossing-count
+part, before general-position checking. This is a polynomial extrapolation,
+not a measurement. Memory growth is uncertain; a naive same-factor estimate
+would exceed the 8 GiB cap, so the `n=28` computation has not been started.
+Under the mission's stop condition, it awaits the requester's approval after
+review of this estimate.
