@@ -228,9 +228,60 @@ dependencies.
 
 ## Stage 0 status
 
-Milestones A and B are complete. Milestone C has not started: no proof of the
-point-set `L_0, ..., L_12` inequalities and no lower-bound theorem is claimed.
+Milestones A and B are complete. Milestone C is in progress: the new
+`k28_c1_zero` theorem proves only the `k = 0` instance of C1. No proof of the
+point-set `L_1, ..., L_12` inequalities and no lower-bound theorem is claimed.
 The repository proves the upper bound 7,234 only and does not decide whether
 the rectilinear crossing number is 7,233 or 7,234. The Stage 0 cap remains 10
 CPU-hours total; the separately authorized Milestone B computation stayed
 within its additional 10 CPU-hour limit.
+
+### Milestone C1 proof survey (2026-12-05)
+
+The target range from the approved M0 is `k = 0, ..., 8`: at `n = 28`,
+`floor(n / 3) = 9`, so the correction terms in inequality (2) of Ábrego et
+al. vanish through `k = 8`. The intended Lean statement is
+`3 * Nat.choose (k + 2) 2 ≤ ComputationalGeometry.ekLe x k` for every
+`x : Fin 28 → Point2D` with `NoThreeCollinear x` and every `k ≤ 8`.
+
+The source proof is Aichholzer, García, Orden, and Ramos, “New lower bounds for
+the number of (≤ k)-edges and the rectilinear crossing number of K_n,”
+arXiv:math/0608610v2, Theorem 9, §3, pp. 7–8. Its steps are:
+
+1. Lemma 8 reduces to a point set with triangular convex hull by moving
+   nonconsecutive hull vertices along halving rays; Lemma 5 controls the
+   cumulative edge vector at each mutation.
+2. For a triangular hull, rotating rays at its three vertices gives `3 + 6k`
+   hull-incident `(≤ k)`-edges.
+3. Remove the three hull vertices. Each `(≤ k-2)`-edge among the remaining
+   points is an `(≤ k)`-edge in the original set. Induction on `n` gives
+   `E_{≤k}(S) ≥ 3 * choose(k, 2) + 3 + 6k = 3 * choose(k+2, 2)`.
+
+The imported `LeanComputationalGeometry` foundation already provides the
+definitions of `ekLe`, `ek`, `NoThreeCollinear`, hull edges, and
+`ek_zero_eq_hullCount` / `three_le_ek_zero`. The new
+`LeanGeometricGraphTheory/C1LowerBound.lean` records the formal correspondence
+for the base case `k = 0` as `k28_c1_zero`; its axiom dependencies are standard.
+The current library does not provide the mutation/halving-ray reduction, the
+triangle-hull `3 + 6k` count, or the three-vertex deletion comparison of
+`ekLe`. Consequently C1 is not complete; the accepted target `k = 1, ..., 8`
+remains unproved. This partial formalization does not justify the K28 lower
+bound.
+
+### Milestone C2 implementation gap (survey only; not implemented)
+
+For `n = 28`, the stronger bounds `L_9, ..., L_12` use Theorem 2 of Ábrego et
+al., §5, pp. 10–14. In the paper's notation `m = ceil((4n - 11)/9) = 11`;
+the recurrence starts from `u_{m-1}` and defines `u_k` using a ceiling of a
+rational expression in `E_{≤k-1}`. Its proof is for simple allowable
+sequences: Theorem 1 bounds the number of high-level transpositions using
+`E_k` and the number of `(k+1)`-critical transpositions, then induction
+transfers this to `E_{≤k}`. The source also needs its two real-valued estimates
+(Lemmas 1 and 2) to evaluate the recurrence.
+
+The existing point-set layer supplies `leftCount`, `edgeLevel`, `ek`, `ekLe`,
+the crossing identity, and a point-set-to-abstract-order-type map. It has no
+allowable-sequence type, no point-set-to-halfperiod construction with a proved
+edge-count correspondence, and no analogue of the paper's Theorem 1 or its
+critical-transposition statistic. Those interfaces and geometric/combinatorial
+lemmas are the C2 gap. No C2 implementation was started in this milestone.

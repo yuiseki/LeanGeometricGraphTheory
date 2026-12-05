@@ -3,6 +3,7 @@ import LeanGeometricGraphTheory.AbstractOrderType
 import LeanGeometricGraphTheory.K28Arithmetic
 import LeanGeometricGraphTheory.K28Interfaces
 import LeanGeometricGraphTheory.K28UpperBound
+import LeanGeometricGraphTheory.C1LowerBound
 
 #print axioms LeanGeometricGraphTheory.leaps_generalPosition_iff
 #print axioms LeanGeometricGraphTheory.leaps_mem_crossingPairs_iff
@@ -31,6 +32,7 @@ import LeanGeometricGraphTheory.K28UpperBound
 #print axioms LeanGeometricGraphTheory.k28_cumulative_summation_identity
 #print axioms LeanGeometricGraphTheory.k28_pointSet_unique_edge_vector
 #print axioms LeanGeometricGraphTheory.k28_pointSet_crossings_lower_bound
+#print axioms LeanGeometricGraphTheory.k28_c1_zero
 #print axioms LeanGeometricGraphTheory.IsVectorB
 #print axioms LeanGeometricGraphTheory.decideIsVectorB
 #print axioms LeanGeometricGraphTheory.m1_lowerBound_7234
