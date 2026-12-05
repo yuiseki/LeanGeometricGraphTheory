@@ -16,5 +16,9 @@ It does not decide whether the rectilinear crossing number is 7233 or 7234.
 - The Leaps in Bounds statements are copied with provenance; Leaps itself is
   not a dependency because it uses Lean `v4.36.0`.
 
-See [`docs/design.md`](docs/design.md) for the module boundary and current
-Stage 0 status.
+Milestone A of Stage 0 is complete: the point-set uniqueness reduction and
+the M1/M2/M3 interfaces are formalized. The recorded `(<= k)`-edge inequalities
+remain assumptions for the M1/M3 interfaces; their proof belongs to
+Milestone C. No `n = 28` certificate computation has been run.
+
+See [`docs/design.md`](docs/design.md) for the module boundary and status.

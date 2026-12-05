@@ -1,3 +1,4 @@
 import LeanGeometricGraphTheory.LeapsBridge
 import LeanGeometricGraphTheory.AbstractOrderType
 import LeanGeometricGraphTheory.K28Arithmetic
+import LeanGeometricGraphTheory.K28Interfaces

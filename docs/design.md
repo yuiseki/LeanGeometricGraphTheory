@@ -99,18 +99,23 @@ against the byte-identical Leaps statement snapshot, after building the
 official statement module at the pinned source commit. Its reproducible
 command and axiom output are in `compat/leaps-in-bounds-v4.36/README.md`.
 
-### Milestone A, item 2 (partial; abstract symmetry completed)
+### Milestone A, items 2–5
 
 Defined an acyclic uniform rank-3 sign system and proved that every
 `NoThreeCollinear` point set induces one. Its abstract left-side counts,
 edge levels, `e_k`, and `E_{<=k}` agree with the corresponding
 LeanComputationalGeometry definitions on realized configurations. Global
 sign negation and relabelling preserve abstract `e_k` and `E_{<=k}`. The
-relabel proof counts each undirected edge in both orientations. The full
-Milestone A remains incomplete pending point-set uniqueness and the M1/M2/M3
-interfaces.
+relabel proof counts each undirected edge in both orientations. For realized
+point sets, `k28_pointSet_unique_edge_vector` derives the exact weighted sum
+from `crossings_add_sum_ek`, `sum_ek`, and the cumulative sum identity; the
+positive coefficients in `k28_unique_edge_vector` then force `b`. The same
+edge bounds imply `k28_pointSet_crossings_lower_bound`. `K28Interfaces.lean`
+provides the decidable `IsVectorB` predicate and proved M1, M2, and M3
+interfaces. The M1/M3 conclusions are conditional on the recorded `L_k`
+hypotheses; those hypotheses are not proved here (that is Milestone C).
 
-### Milestone A, item 4 (arithmetic core only)
+### Milestone A, item 4
 
 Recorded the lower-bound vector `(3, 9, 18, 30, 45, 63, 84, 108, 135, 167,
 205, 249, 314)` and proved in Lean that its weighted sum under coefficients
@@ -119,8 +124,8 @@ Recorded the lower-bound vector `(3, 9, 18, 30, 45, 63, 84, 108, 135, 167,
 lower bounds plus weighted sum `9690` force the vector exactly. The source is
 Ábrego et al., arXiv:1102.5065: inequality (2), p. 2 for `k ≤ 11`; Theorem 2,
 §5 (pp. 10–11) for `k = 12`; and identity (3), p. 3 for the cumulative-edge
-coefficients and constant. The point-set crossing-identity connection to
-these cumulative counts remains unproved, so item 4 is not complete.
+coefficients and constant. `k28_cumulative_summation_identity` formalizes the
+conversion from the point-set crossing identity to the cumulative counts.
 
 ### Stage 0, item 6 timing
 
@@ -141,7 +146,7 @@ review of this estimate.
 
 ## Stage 0 milestone status (2026-12-05)
 
-Completed work is limited to the following:
+Completed work includes the following:
 
 - A1 bridge: `leaps_generalPosition_iff`,
   `leaps_mem_crossingPairs_iff`, and `leaps_crossings_eq`.
@@ -152,19 +157,23 @@ Completed work is limited to the following:
   and `ekLe` agreements with LeanComputationalGeometry.
 - A3 symmetry: reflection and relabelling preserve abstract `ek`/`ekLe`;
   point-set count agreements are given by `ek_ofPointSet` and `ekLe_ofPointSet`.
-- A4 arithmetic core: `k28_unique_edge_vector` proves uniqueness from the
-  published componentwise lower bounds and weighted sum. The derivation from
-  `crossings_add_sum_ek` and point-set `ekLe` values remains open.
+- A4: `k28_pointSet_unique_edge_vector` connects the point-set crossing
+  identity to cumulative counts and proves uniqueness from the componentwise
+  lower bounds. `k28_pointSet_crossings_lower_bound` proves the conditional
+  7233 lower bound.
+- A5: `IsVectorB`, `m1_lowerBound_7234`, `m2_target_iff_euclidean`, and
+  `m3_lowerBound_7234` provide the requested interfaces. M1 and M3 retain the
+  explicit assumption that all `L_k` point-set inequalities hold.
 - Item 6 n=12 exact `gpI` and `countI` checker timing, with extrapolation above.
 
-`lake build` succeeds locally (2,912 jobs); `Axioms.lean` records all added
+`lake build` succeeds locally (2,913 jobs); `Axioms.lean` records all added
 headline declarations and their dependencies, limited to `[propext,
 Classical.choice, Quot.sound]` (the final numeric subtraction lemma has no
 axiom dependencies). The v4.36 compatibility script and timing source are
-reproducible using the commands in their adjacent documentation. Commits
-through `58d5bf2601b8cc841709799502e9061697734606` are pushed to `origin/main`.
+reproducible using the commands in their adjacent documentation. All milestone
+commits are pushed to `origin/main`.
 
-Still incomplete: abstract unordered-edge relabelling invariance; the
-point-set uniqueness theorem; and M1/M2/M3 interfaces. The n=28 computation
-has not been run. GitHub Actions for the latest commit is queued; prior
-commits have successful Actions runs.
+Milestone A is complete. Milestones B and C remain unstarted: the n=28
+certificate computation and the proof of the `L_k` point-set inequalities
+have not been run or attempted. Stage 0 remains within its 10 CPU-hour cap;
+this work did not run the n=28 computation or begin Milestone C.
