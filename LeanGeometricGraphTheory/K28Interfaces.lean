@@ -9,11 +9,12 @@ bounds and 7233 crossings. -/
 def IsVectorB (A : AbstractOrderType 28) : Prop :=
   ∀ i : Fin 13, AbstractOrderType.ekLe A i.val = k28LowerBounds i
 
-noncomputable instance (A : AbstractOrderType 28) : Decidable (IsVectorB A) :=
-  Classical.propDecidable _
+instance (A : AbstractOrderType 28) : Decidable (IsVectorB A) := by
+  unfold IsVectorB
+  infer_instance
 
 /-- Expose the decision procedure so its classical dependency is auditable. -/
-noncomputable def decideIsVectorB (A : AbstractOrderType 28) :
+def decideIsVectorB (A : AbstractOrderType 28) :
     Decidable (IsVectorB A) := inferInstance
 
 /-- M2's point-set target, stated in the external project's native form. -/

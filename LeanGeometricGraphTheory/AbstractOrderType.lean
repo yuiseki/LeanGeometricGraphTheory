@@ -216,7 +216,7 @@ open Finset
 variable {n : ℕ}
 
 /-- Number of abstract points with positive sign to the left of an oriented pair. -/
-noncomputable def leftCount (A : AbstractOrderType n) (i j : Fin n) : ℕ :=
+def leftCount (A : AbstractOrderType n) (i j : Fin n) : ℕ :=
   (univ.filter fun k => 0 < A.χ i j k).card
 
 /-- Global sign negation exchanges the two sides of each oriented edge. -/
@@ -239,7 +239,7 @@ theorem leftCount_relabel (A : AbstractOrderType n) (σ : Equiv.Perm (Fin n))
   rfl
 
 /-- The smaller side count of an abstract edge. -/
-noncomputable def edgeLevel (A : AbstractOrderType n) (i j : Fin n) : ℕ :=
+def edgeLevel (A : AbstractOrderType n) (i j : Fin n) : ℕ :=
   min (leftCount A i j) (leftCount A j i)
 
 theorem edgeLevel_reflect (A : AbstractOrderType n) (i j : Fin n) :
@@ -252,15 +252,15 @@ theorem edgeLevel_relabel (A : AbstractOrderType n) (σ : Equiv.Perm (Fin n))
   simp [edgeLevel, leftCount_relabel]
 
 /-- Each unordered abstract edge is listed once with its smaller-side count. -/
-noncomputable def kEdges (A : AbstractOrderType n) (k : ℕ) :
+def kEdges (A : AbstractOrderType n) (k : ℕ) :
     Finset (Fin n × Fin n) :=
   univ.filter fun e => e.1 < e.2 ∧ edgeLevel A e.1 e.2 = k
 
 /-- Number of abstract edges at level `k`. -/
-noncomputable def ek (A : AbstractOrderType n) (k : ℕ) : ℕ := (kEdges A k).card
+def ek (A : AbstractOrderType n) (k : ℕ) : ℕ := (kEdges A k).card
 
 /-- Number of abstract edges of level at most `k`. -/
-noncomputable def ekLe (A : AbstractOrderType n) (k : ℕ) : ℕ :=
+def ekLe (A : AbstractOrderType n) (k : ℕ) : ℕ :=
   ∑ j ∈ range (k + 1), ek A j
 
 theorem kEdges_reflect (A : AbstractOrderType n) (k : ℕ) :
