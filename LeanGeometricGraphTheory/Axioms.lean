@@ -10,3 +10,11 @@ import LeanGeometricGraphTheory.AbstractOrderType
 #print axioms LeanGeometricGraphTheory.AbstractOrderType.kEdges_ofPointSet
 #print axioms LeanGeometricGraphTheory.AbstractOrderType.ek_ofPointSet
 #print axioms LeanGeometricGraphTheory.AbstractOrderType.ekLe_ofPointSet
+#print axioms LeanGeometricGraphTheory.AbstractOrderType.reflect
+#print axioms LeanGeometricGraphTheory.AbstractOrderType.leftCount_reflect
+#print axioms LeanGeometricGraphTheory.AbstractOrderType.edgeLevel_reflect
+#print axioms LeanGeometricGraphTheory.AbstractOrderType.kEdges_reflect
+#print axioms LeanGeometricGraphTheory.AbstractOrderType.ek_reflect
+#print axioms LeanGeometricGraphTheory.AbstractOrderType.ekLe_reflect
+#print axioms LeanGeometricGraphTheory.AbstractOrderType.leftCount_relabel
+#print axioms LeanGeometricGraphTheory.AbstractOrderType.edgeLevel_relabel

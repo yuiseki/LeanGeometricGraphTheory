@@ -88,6 +88,66 @@ structure AbstractOrderType (n : ℕ) where
   acyclic : ∀ a b c d, a ≠ b → a ≠ c → a ≠ d → b ≠ c → b ≠ d → c ≠ d →
     ¬ (χ b c d = -χ a c d ∧ -χ a c d = χ a b d ∧ χ a b d = -χ a b c)
 
+namespace AbstractOrderType
+
+variable {n : ℕ}
+
+/-- Relabel an abstract order type by a permutation of its elements. -/
+def relabel (A : AbstractOrderType n) (σ : Equiv.Perm (Fin n)) :
+    AbstractOrderType n where
+  χ i j k := A.χ (σ i) (σ j) (σ k)
+  alternating₁₂ := by
+    intro i j k
+    exact A.alternating₁₂ (σ i) (σ j) (σ k)
+  alternating₂₃ := by
+    intro i j k
+    exact A.alternating₂₃ (σ i) (σ j) (σ k)
+  uniform := by
+    intro i j k
+    simpa using A.uniform (σ i) (σ j) (σ k)
+  grassmannPlucker := by
+    intro a b c d e hab hac had hae hbc hbd hbe hcd hce hde
+    have hσ {x y : Fin n} (hxy : x ≠ y) : σ x ≠ σ y := fun heq =>
+      hxy (σ.injective heq)
+    apply A.grassmannPlucker (σ a) (σ b) (σ c) (σ d) (σ e)
+    all_goals (apply hσ; assumption)
+  acyclic := by
+    intro a b c d hab hac had hbc hbd hcd
+    have hσ {x y : Fin n} (hxy : x ≠ y) : σ x ≠ σ y := fun heq =>
+      hxy (σ.injective heq)
+    apply A.acyclic (σ a) (σ b) (σ c) (σ d)
+    all_goals (apply hσ; assumption)
+
+/-- Global sign negation represents reflection of the plane. -/
+def reflect (A : AbstractOrderType n) : AbstractOrderType n where
+  χ i j k := -A.χ i j k
+  alternating₁₂ := by
+    intro i j k
+    rw [A.alternating₁₂]
+  alternating₂₃ := by
+    intro i j k
+    rw [A.alternating₂₃]
+  uniform := by
+    intro i j k
+    simpa using A.uniform i j k
+  grassmannPlucker := by
+    intro a b c d e hab hac had hae hbc hbd hbe hcd hce hde h
+    apply A.grassmannPlucker a b c d e hab hac had hae hbc hbd hbe hcd hce hde
+    simpa [mul_neg, neg_mul, neg_neg] using h
+  acyclic := by
+    intro a b c d hab hac had hbc hbd hcd h
+    apply A.acyclic a b c d hab hac had hbc hbd hcd
+    constructor
+    · have h' := congrArg (fun z : SignType => -z) h.1
+      simpa using h'
+    constructor
+    · have h' := congrArg (fun z : SignType => -z) h.2.1
+      simpa using h'
+    · have h' := congrArg (fun z : SignType => -z) h.2.2
+      simpa using h'
+
+end AbstractOrderType
+
 /-- The orientation signs of a real planar configuration form an abstract
 order type, without any converse realizability assertion. -/
 noncomputable def AbstractOrderType.ofPointSet {n : ℕ} (x : Fin n → Point2D)
@@ -159,9 +219,37 @@ variable {n : ℕ}
 noncomputable def leftCount (A : AbstractOrderType n) (i j : Fin n) : ℕ :=
   (univ.filter fun k => 0 < A.χ i j k).card
 
+/-- Global sign negation exchanges the two sides of each oriented edge. -/
+theorem leftCount_reflect (A : AbstractOrderType n) (i j : Fin n) :
+    leftCount (reflect A) i j = leftCount A j i := by
+  classical
+  unfold leftCount
+  congr 1
+  ext k
+  simp [reflect, ← A.alternating₁₂]
+
+theorem leftCount_relabel (A : AbstractOrderType n) (σ : Equiv.Perm (Fin n))
+    (i j : Fin n) :
+    leftCount (relabel A σ) i j = leftCount A (σ i) (σ j) := by
+  classical
+  unfold leftCount
+  apply Finset.card_bijective σ σ.bijective
+  intro k
+  simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+  rfl
+
 /-- The smaller side count of an abstract edge. -/
 noncomputable def edgeLevel (A : AbstractOrderType n) (i j : Fin n) : ℕ :=
   min (leftCount A i j) (leftCount A j i)
+
+theorem edgeLevel_reflect (A : AbstractOrderType n) (i j : Fin n) :
+    edgeLevel (reflect A) i j = edgeLevel A i j := by
+  simp [edgeLevel, leftCount_reflect, Nat.min_comm]
+
+theorem edgeLevel_relabel (A : AbstractOrderType n) (σ : Equiv.Perm (Fin n))
+    (i j : Fin n) :
+    edgeLevel (relabel A σ) i j = edgeLevel A (σ i) (σ j) := by
+  simp [edgeLevel, leftCount_relabel]
 
 /-- Each unordered abstract edge is listed once with its smaller-side count. -/
 noncomputable def kEdges (A : AbstractOrderType n) (k : ℕ) :
@@ -174,6 +262,20 @@ noncomputable def ek (A : AbstractOrderType n) (k : ℕ) : ℕ := (kEdges A k).c
 /-- Number of abstract edges of level at most `k`. -/
 noncomputable def ekLe (A : AbstractOrderType n) (k : ℕ) : ℕ :=
   ∑ j ∈ range (k + 1), ek A j
+
+theorem kEdges_reflect (A : AbstractOrderType n) (k : ℕ) :
+    kEdges (reflect A) k = kEdges A k := by
+  classical
+  ext e
+  simp [kEdges, edgeLevel_reflect]
+
+theorem ek_reflect (A : AbstractOrderType n) (k : ℕ) :
+    ek (reflect A) k = ek A k := by
+  simp [ek, kEdges_reflect]
+
+theorem ekLe_reflect (A : AbstractOrderType n) (k : ℕ) :
+    ekLe (reflect A) k = ekLe A k := by
+  simp [ekLe, ek_reflect]
 
 theorem leftCount_ofPointSet {x : Fin n → Point2D} (hx : NoThreeCollinear x)
     (i j : Fin n) :

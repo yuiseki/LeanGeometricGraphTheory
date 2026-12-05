@@ -101,6 +101,8 @@ by the `#print axioms` commands in `LeanGeometricGraphTheory/Axioms.lean`.
 Defined an acyclic uniform rank-3 sign system and proved that every
 `NoThreeCollinear` point set induces one. Its abstract left-side counts,
 edge levels, `e_k`, and `E_{<=k}` agree with the corresponding
-LeanComputationalGeometry definitions on realized configurations. Item 3
-(invariance under isomorphism) and later items remain incomplete; this is not
-yet completion of Milestone A.
+LeanComputationalGeometry definitions on realized configurations. Global
+sign negation now preserves abstract `e_k` and `E_{<=k}`. Relabelling is
+proved for `leftCount` and `edgeLevel`, while invariance of unordered `e_k`
+and `E_{<=k}` under relabelling remains open. Item 3 and later items remain
+incomplete; this is not completion of Milestone A.
