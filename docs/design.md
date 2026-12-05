@@ -95,6 +95,10 @@ Proved in `LeanGeometricGraphTheory/LeapsBridge.lean`:
 
 The focused target and `Axioms.lean` pass. Their exact axiom lists are recorded
 by the `#print axioms` commands in `LeanGeometricGraphTheory/Axioms.lean`.
+The separate v4.36 compatibility check also passes all five `Iff.rfl` checks
+against the byte-identical Leaps statement snapshot, after building the
+official statement module at the pinned source commit. Its reproducible
+command and axiom output are in `compat/leaps-in-bounds-v4.36/README.md`.
 
 ### Milestone A, item 2 (partial)
 
