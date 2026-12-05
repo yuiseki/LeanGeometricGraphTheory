@@ -229,14 +229,17 @@ dependencies.
 ## Stage 0 status
 
 Milestones A and B are complete. Milestone C is in progress: the new
-`k28_c1_zero` theorem proves only the `k = 0` instance of C1. No proof of the
-point-set `L_1, ..., L_12` inequalities and no lower-bound theorem is claimed.
+`k28_c1_zero` theorem proves only the `k = 0` instance of C1. The finite
+`SimpleHalfperiod` combinatorial type and its critical-swap count are now
+defined, but no halfperiod C1 inequality or point-set-to-halfperiod map has
+been proved. No proof of the point-set `L_1, ..., L_12` inequalities and no
+lower-bound theorem is claimed.
 The repository proves the upper bound 7,234 only and does not decide whether
 the rectilinear crossing number is 7,233 or 7,234. The Stage 0 cap remains 10
 CPU-hours total; the separately authorized Milestone B computation stayed
 within its additional 10 CPU-hour limit.
 
-### Milestone C1 proof survey (2026-12-05)
+### Milestone C1 proof survey (updated 2026-12-06)
 
 The target range from the approved M0 is `k = 0, ..., 8`: at `n = 28`,
 `floor(n / 3) = 9`, so the correction terms in inequality (2) of Ábrego et
@@ -244,9 +247,67 @@ al. vanish through `k = 8`. The intended Lean statement is
 `3 * Nat.choose (k + 2) 2 ≤ ComputationalGeometry.ekLe x k` for every
 `x : Fin 28 → Point2D` with `NoThreeCollinear x` and every `k ≤ 8`.
 
-The source proof is Aichholzer, García, Orden, and Ramos, “New lower bounds for
-the number of (≤ k)-edges and the rectilinear crossing number of K_n,”
-arXiv:math/0608610v2, Theorem 9, §3, pp. 7–8. Its steps are:
+Three sources give related proofs, with different formalization costs:
+
+| Source | Result and correspondence | Proof structure | Formalization implication |
+|---|---|---|---|
+| Lovász, Vesztergombi, Wagner, Welzl (2004), [Theorem 10, pp. 5–7 of the technical report](https://citeseerx.ist.psu.edu/document?doi=0bfbffbd6cbef3142ad587cb44014502&repid=rep1&type=pdf) | For a circular sequence, at least `3 * choose(k+1, 2)` `(≤ k)`-critical transpositions; each `(i-1)`-edge corresponds to an `i`-critical transposition, so `E_{≤k} = N_{≤k+1}` gives C1. | Gate crossings for the first/last `k` wires; count `4 * choose(k+1,2)` necessary events, subtract a savings digraph whose edge count is at most `choose(k+1,2)`. | Directly combinatorial, but requires wire trajectories, first gate events, a liberation order, and the savings-digraph injection/count. |
+| Ábrego et al. (2008), [Theorem 2 and its proof, §2–3, pp. 2–5](https://www.ifisica.uaslp.br/~gsalazar/RESEARCH/kedgescrkn.pdf) | For any `n`-halfperiod, `N_{≤k} ≥ 3 * choose(k+1,2) + 3 * choose(k-floor(n/3)+1,2) - (k-floor(n/3))*(n mod 3)`. The point-set edge bound follows via pseudoedge/critical-transposition correspondence. | Minimize the whole cumulative vector among halfperiods; prove a minimal sequence has exactly three extreme elements; delete those three to get an `(n-3)`-halfperiod; use Proposition 5 to count the three intervening blocks. | This is the best shared foundation for C1, later C2, and a finite combinatorial M1 encoding. It is discrete and avoids geometric point motion. For `n=28, k≤8`, its correction terms are zero and yield C1. |
+| Ábrego et al. (2011), [Theorem 9, §3, pp. 7–8](https://arxiv.org/pdf/math/0608610v2) | Same classical bound in the rectilinear setting, as the zero-correction range of inequality (2). | Lemma 8 reduces by halving-ray motion to triangular convex hull; count `3+6k` hull-incident edges and induct after deleting the hull triangle. | Geometrically transparent, but requires a continuous-motion/order-type mutation theory and a comparison of cumulative edge vectors across each mutation. The combinatorial route avoids these obligations. |
+
+The implementation priority is therefore the 2008 halfperiod proof. The 2004
+Theorem 10 is an independent proof of the classical base inequality and a
+cross-check of indexing; the 2011 Theorem 9 gives the geometric alternative,
+but will not be the initial formalization route.
+
+`LeanGeometricGraphTheory/AllowableSequence.lean` now defines
+`SimpleHalfperiod n` as a finite sequence of permutation lists of length
+`choose n 2 + 1`, with the identity and reverse endpoints, adjacent swaps,
+and each unordered label pair crossed exactly once. It also defines
+`SimpleHalfperiod.criticalCountLE` using the paper's two end ranges of swap
+positions. These definitions introduce no geometric realization and do not
+yet imply any lower bound. In particular, the `every_pair_swaps_once` field is
+part of the reduced-word halfperiod specification; the adjacent-swap and
+endpoint properties are not yet used to derive it.
+
+The exact halfperiod proof obligations are:
+
+1. Define a finite `n`-halfperiod as a sequence of `choose n 2 + 1`
+   permutations, with identity/reversal endpoints, adjacent swaps, and each
+   unordered pair swapped exactly once. Prove the adjacent-swap data and the
+   pair-indexed data agree; no realizability is part of this definition.
+2. Define a `k`-transposition by the swap position, and `N_{≤k}` as the finite
+   count at positions `≤ k` or `≥ n-k`. Make the paper's indexing conversion
+   to nonoriented point-set `j`-edges explicit (`j`-edge ↔ `(j+1)`-critical
+   swap; hence `E_{≤k}` ↔ `N_{≤k+1}`).
+3. Define the componentwise preorder on halfperiod cumulative vectors and
+   prove a minimal halfperiod exists. Prove the 2008 Lemma 4: every such
+   minimal halfperiod has exactly three extreme elements, by the adjacent
+   swap reorderings in its proof.
+4. Remove the three extreme labels and their incident transpositions. Prove
+   the remaining states form an `(n-3)`-halfperiod, establish the exact
+   `6k-3` critical-transposition contribution, and prove the block-counting
+   inequality of Proposition 5.
+5. Induct on `n` and finish the arithmetic, including the small/base and
+   boundary cases needed to instantiate `n=28, k=1,...,9` in halfperiod
+   indexing (point-set `k=0,...,8`).
+6. For point-set application, construct a halfperiod from the projection
+   sweep of a finite point configuration and prove a bijection between its
+   unordered point pairs and swaps, preserving smaller-side counts. Handle
+   simultaneous projection ties: under `NoThreeCollinear`, tied pairs are
+   disjoint and their swaps commute, so they can be linearly ordered without
+   changing any pair's smaller-side count. This is the required one-way
+   reduction; do not prove a halfperiod-to-point-set realization theorem.
+
+The 2008 paper states its circular-sequence/halfperiod correspondence as
+Goodman–Pollack's theorem and then uses generalized configurations. Our Lean
+interface should work directly with finite halfperiods; the only geometric
+construction required here is point set → halfperiod. A reverse realization
+or a general oriented-matroid representation theorem is not needed for C1 or
+C2.
+
+The previous geometric source proof (Aichholzer et al., arXiv:math/0608610v2,
+Theorem 9, §3, pp. 7–8) remains a correctness cross-check. Its steps are:
 
 1. Lemma 8 reduces to a point set with triangular convex hull by moving
    nonconsecutive hull vertices along halving rays; Lemma 5 controls the
@@ -257,7 +318,7 @@ arXiv:math/0608610v2, Theorem 9, §3, pp. 7–8. Its steps are:
    points is an `(≤ k)`-edge in the original set. Induction on `n` gives
    `E_{≤k}(S) ≥ 3 * choose(k, 2) + 3 + 6k = 3 * choose(k+2, 2)`.
 
-The imported `LeanComputationalGeometry` foundation already provides the
+For the actual point-set bridge, `LeanComputationalGeometry` already provides the
 definitions of `ekLe`, `ek`, `NoThreeCollinear`, hull edges, and
 `ek_zero_eq_hullCount` / `three_le_ek_zero`. The new
 `LeanGeometricGraphTheory/C1LowerBound.lean` records the formal correspondence
@@ -271,17 +332,22 @@ bound.
 ### Milestone C2 implementation gap (survey only; not implemented)
 
 For `n = 28`, the stronger bounds `L_9, ..., L_12` use Theorem 2 of Ábrego et
-al., §5, pp. 10–14. In the paper's notation `m = ceil((4n - 11)/9) = 11`;
-the recurrence starts from `u_{m-1}` and defines `u_k` using a ceiling of a
+al., §5, pp. 10–14. In the paper's notation `m = ceil((4n - 11)/9) = 12`;
+the recurrence starts from `u_{m-1} = u_{11}` and defines `u_k` using a ceiling of a
 rational expression in `E_{≤k-1}`. Its proof is for simple allowable
 sequences: Theorem 1 bounds the number of high-level transpositions using
 `E_k` and the number of `(k+1)`-critical transpositions, then induction
 transfers this to `E_{≤k}`. The source also needs its two real-valued estimates
-(Lemmas 1 and 2) to evaluate the recurrence.
+(Lemmas 1 and 2) to evaluate the recurrence. The 2008 Theorem 2 already gives
+the point-set C1 bound and the `L_9`, `L_10`, and `L_11` values for `n=28`,
+once the same halfperiod-to-edge correspondence is available; `L_12=314`
+still requires the 2011 Theorem 2 machinery. This reuse is a future target,
+not a theorem currently claimed by this repository.
 
 The existing point-set layer supplies `leftCount`, `edgeLevel`, `ek`, `ekLe`,
 the crossing identity, and a point-set-to-abstract-order-type map. It has no
-allowable-sequence type, no point-set-to-halfperiod construction with a proved
-edge-count correspondence, and no analogue of the paper's Theorem 1 or its
-critical-transposition statistic. Those interfaces and geometric/combinatorial
-lemmas are the C2 gap. No C2 implementation was started in this milestone.
+allowable-sequence/halfperiod type, no point-set-to-halfperiod construction
+with a proved edge-count correspondence, and no analogue of the paper's
+Theorem 1 or its critical-transposition statistic. Those interfaces and
+geometric/combinatorial lemmas are the C2 gap. No C2 implementation was
+started in this milestone.
