@@ -2,6 +2,7 @@ import Mathlib.Data.Fin.Basic
 import Mathlib.Data.Fintype.Basic
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.Nat.Choose.Basic
+import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 namespace LeanGeometricGraphTheory
 
@@ -49,6 +50,47 @@ theorem suffix_at_boundary {α : Type*} {p : ℕ} {before after : List α}
   · rw [ha]
     simp [List.drop_append, hp, hdrop]
 
+theorem countP_take_eq_of_not_boundary {α : Type*} {p r : ℕ}
+    {before after : List α} (h : AdjacentSwap p before after)
+    (q : α → Bool) (hr : p + 1 ≠ r) :
+    (before.take r).countP q = (after.take r).countP q := by
+  rcases h with ⟨pre, a, b, suffix, hp, hb, ha⟩
+  rcases lt_or_gt_of_ne hr with hpr | hrp
+  · have hlen : p + 2 ≤ r := by omega
+    have hbefore : (pre ++ [a, b] ++ suffix).take r =
+        pre ++ [a, b] ++ suffix.take (r - (p + 2)) := by
+      have hwhole : (pre ++ [a, b]).length ≤ r := by simp [hp]; omega
+      rw [List.take_append, List.take_of_length_le hwhole]
+      simp [List.length_append, hp]
+    have hafter : (pre ++ [b, a] ++ suffix).take r =
+        pre ++ [b, a] ++ suffix.take (r - (p + 2)) := by
+      have hwhole : (pre ++ [b, a]).length ≤ r := by simp [hp]; omega
+      rw [List.take_append, List.take_of_length_le hwhole]
+      simp [List.length_append, hp]
+    rw [hb, ha, hbefore, hafter]
+    by_cases hqa : q a = true <;> by_cases hqb : q b = true <;>
+      simp [List.countP_append, hqa, hqb, Nat.add_comm]
+  · have hlen : r ≤ p := by omega
+    have hpre : r ≤ pre.length := by omega
+    have hbefore : (pre ++ [a, b] ++ suffix).take r = pre.take r := by
+      rw [List.append_assoc, List.take_append_of_le_length hpre]
+    have hafter : (pre ++ [b, a] ++ suffix).take r = pre.take r := by
+      rw [List.append_assoc, List.take_append_of_le_length hpre]
+    rw [hb, ha, hbefore, hafter]
+
+theorem countP_take_le_of_boundary {α : Type*} {p : ℕ}
+    {before after : List α} (h : AdjacentSwap p before after)
+    (q : α → Bool) :
+    (after.take (p + 1)).countP q ≤ (before.take (p + 1)).countP q + 1 := by
+  obtain ⟨pre, a, b, hpre, hbefore, hafter⟩ := h.prefix_at_boundary
+  rw [hbefore, hafter]
+  by_cases hqa : q a = true <;> by_cases hqb : q b = true
+  · simp [List.countP_append, hqa, hqb]
+  · simp [List.countP_append, hqa, hqb]
+    omega
+  · simp [List.countP_append, hqa, hqb]
+  · simp [List.countP_append, hqa, hqb]
+
 end AdjacentSwap
 
 /-- A finite simple allowable sequence (halfperiod), represented by its
@@ -76,6 +118,238 @@ structure SimpleHalfperiod (n : ℕ) where
 namespace SimpleHalfperiod
 
 variable {n : ℕ}
+
+/-- The potential counting labels from `B` in the first `r` positions of a
+halfperiod state. -/
+def prefixPotential (H : SimpleHalfperiod n) (B : Finset (Fin n)) (r : ℕ)
+    (i : Fin (Nat.choose n 2 + 1)) : ℕ :=
+  ((H.states i).take r).countP (fun x => x ∈ B)
+
+theorem prefixPotential_event_eq_of_not_boundary
+    (H : SimpleHalfperiod n) (B : Finset (Fin n)) (r : ℕ)
+    (e : Fin (Nat.choose n 2))
+    (hr : (H.positions e).val + 1 ≠ r) :
+    H.prefixPotential B r e.succ = H.prefixPotential B r e.castSucc := by
+  classical
+  simpa [prefixPotential] using
+    (AdjacentSwap.countP_take_eq_of_not_boundary (H.adjacent_event e)
+      (fun x => decide (x ∈ B)) hr).symm
+
+theorem prefixPotential_event_le_of_boundary
+    (H : SimpleHalfperiod n) (B : Finset (Fin n))
+    (e : Fin (Nat.choose n 2)) :
+    H.prefixPotential B ((H.positions e).val + 1) e.succ ≤
+      H.prefixPotential B ((H.positions e).val + 1) e.castSucc + 1 := by
+  classical
+  exact AdjacentSwap.countP_take_le_of_boundary (H.adjacent_event e)
+    (fun x => decide (x ∈ B))
+
+theorem prefixPotential_event_le
+    (H : SimpleHalfperiod n) (B : Finset (Fin n)) (r : ℕ)
+    (e : Fin (Nat.choose n 2)) :
+    H.prefixPotential B r e.succ ≤ H.prefixPotential B r e.castSucc +
+      if (H.positions e).val + 1 = r then 1 else 0 := by
+  by_cases h : (H.positions e).val + 1 = r
+  · simpa [h] using H.prefixPotential_event_le_of_boundary B e
+  · have heq := H.prefixPotential_event_eq_of_not_boundary B r e h
+    simpa [h] using le_of_eq heq
+
+/-- Whether the event at natural index `i` crosses the one-based boundary `r`.
+Out-of-range indices are assigned weight zero. -/
+def boundarySwapWeight (H : SimpleHalfperiod n) (r i : ℕ) : ℕ :=
+  if hi : i < Nat.choose n 2 then
+    if (H.positions ⟨i, hi⟩).val + 1 = r then 1 else 0
+  else 0
+
+/-- Number of swaps at boundary `r` among events with indices in `[a,b)`. -/
+def boundarySwapCount (H : SimpleHalfperiod n) (r a b : ℕ) : ℕ :=
+  ∑ i ∈ Finset.range (b - a), H.boundarySwapWeight r (a + i)
+
+def prefixPotentialAt (H : SimpleHalfperiod n) (B : Finset (Fin n))
+    (r i : ℕ) (hi : i ≤ Nat.choose n 2) : ℕ :=
+  H.prefixPotential B r ⟨i, Nat.lt_succ_of_le hi⟩
+
+theorem countP_finRange_take_lt (n k t : ℕ) (hkt : k ≤ t) (hkn : k ≤ n) :
+    ((List.finRange n).take k).countP (fun x => decide (t ≤ x.val)) = 0 := by
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    have hkt' : k ≤ t := by omega
+    have hkn' : k ≤ n := by omega
+    have hi : k < (List.finRange n).length := by simp; omega
+    rw [← List.take_concat_get' (List.finRange n) k hi, List.countP_append]
+    rw [ih hkt' hkn']
+    simp [List.getElem_finRange hi]
+    omega
+
+theorem countP_reverse_finRange_take_ge (n k t : ℕ)
+    (hkt : k ≤ n - t) (hkn : k ≤ n) :
+    (((List.finRange n).reverse).take k).countP
+      (fun x => decide (t ≤ x.val)) = k := by
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    have hkt' : k ≤ n - t := by omega
+    have hkn' : k ≤ n := by omega
+    have hi : k < ((List.finRange n).reverse).length := by simp; omega
+    rw [← List.take_concat_get' ((List.finRange n).reverse) k hi,
+      List.countP_append, ih hkt' hkn']
+    simp
+    omega
+
+/-- The tail labels are the last `k` labels in the initial identity order. -/
+def tailLabels (n k : ℕ) : Finset (Fin n) :=
+  Finset.univ.filter (fun x => n - k ≤ x.val)
+
+theorem prefixPotential_initial_tail_zero (H : SimpleHalfperiod n) (k : ℕ)
+    (hk : 2 * k < n) :
+    H.prefixPotential (tailLabels n k) k 0 = 0 := by
+  classical
+  rw [prefixPotential, H.starts_at_identity]
+  simpa [tailLabels] using countP_finRange_take_lt n k (n - k) (by omega) (by omega)
+
+theorem prefixPotential_final_tail_eq (H : SimpleHalfperiod n) (k : ℕ)
+    (hk : 2 * k < n) :
+    H.prefixPotential (tailLabels n k) k (Fin.last (Nat.choose n 2)) = k := by
+  classical
+  rw [prefixPotential, H.ends_at_reverse]
+  have hcalc : k ≤ n - (n - k) := by omega
+  simpa [tailLabels] using
+    (countP_reverse_finRange_take_ge n k (n - k) hcalc (by omega))
+
+theorem boundarySwapCount_succ (H : SimpleHalfperiod n) (r a b : ℕ)
+    (hab : a ≤ b) :
+    H.boundarySwapCount r a (b + 1) =
+      H.boundarySwapCount r a b + H.boundarySwapWeight r b := by
+  unfold boundarySwapCount
+  have hlen : b + 1 - a = (b - a) + 1 := by omega
+  rw [hlen, Finset.sum_range_succ]
+  have hidx : a + (b - a) = b := Nat.add_sub_of_le hab
+  simp only [hidx]
+
+theorem prefixPotentialAt_succ_le (H : SimpleHalfperiod n)
+    (B : Finset (Fin n)) (r i : ℕ) (hi : i < Nat.choose n 2) :
+    H.prefixPotentialAt B r (i + 1) (by omega) ≤
+      H.prefixPotentialAt B r i (by omega) + H.boundarySwapWeight r i := by
+  have hstep := H.prefixPotential_event_le B r ⟨i, hi⟩
+  simpa [prefixPotentialAt, boundarySwapWeight, hi] using hstep
+
+theorem prefixPotentialAt_add_le (H : SimpleHalfperiod n)
+    (B : Finset (Fin n)) (r a d : ℕ)
+    (hbound : a + d ≤ Nat.choose n 2) :
+    H.prefixPotentialAt B r (a + d) hbound ≤
+      H.prefixPotentialAt B r a (by omega) + H.boundarySwapCount r a (a + d) := by
+  induction d with
+  | zero => simp [boundarySwapCount]
+  | succ d ih =>
+    have hprev : a + d ≤ Nat.choose n 2 := by omega
+    have hstep := H.prefixPotentialAt_succ_le B r (a + d) (by omega)
+    have hrec := ih hprev
+    have hcount := H.boundarySwapCount_succ r a (a + d) (by omega)
+    have hbound' : a + d + 1 ≤ Nat.choose n 2 := by omega
+    calc
+      H.prefixPotentialAt B r (a + d + 1) hbound' ≤
+          H.prefixPotentialAt B r (a + d) hprev + H.boundarySwapWeight r (a + d) := hstep
+      _ ≤ H.prefixPotentialAt B r a (by omega) +
+          H.boundarySwapCount r a (a + d) + H.boundarySwapWeight r (a + d) := by omega
+      _ = H.prefixPotentialAt B r a (by omega) +
+          H.boundarySwapCount r a (a + d + 1) := by rw [hcount]; omega
+
+theorem prefixPotential_mono (H : SimpleHalfperiod n) (B : Finset (Fin n))
+    {r R : ℕ} (hr : r ≤ R) (i : Fin (Nat.choose n 2 + 1)) :
+    H.prefixPotential B r i ≤ H.prefixPotential B R i := by
+  classical
+  unfold prefixPotential
+  have hlen : r + (R - r) = R := Nat.add_sub_of_le hr
+  rw [← hlen, List.take_add, List.countP_append]
+  omega
+
+theorem prefixPotential_le_add_length_diff
+    (H : SimpleHalfperiod n) (B : Finset (Fin n))
+    {r R : ℕ} (hr : r ≤ R) (i : Fin (Nat.choose n 2 + 1)) :
+    H.prefixPotential B R i ≤ H.prefixPotential B r i + (R - r) := by
+  classical
+  unfold prefixPotential
+  have hlen : r + (R - r) = R := Nat.add_sub_of_le hr
+  rw [← hlen, List.take_add, List.countP_append]
+  have hcount := List.countP_le_length
+    (p := fun x : Fin n => decide (x ∈ B))
+    (l := ((H.states i).drop r).take (R - r))
+  have htakeLen := List.length_take_le (R - r) ((H.states i).drop r)
+  omega
+
+theorem proposition5 (H : SimpleHalfperiod n) (k s t : ℕ)
+    (hk : 2 * k < n)
+    (hst : s ≤ t)
+    (ht : t ≤ Nat.choose n 2) :
+    3 * k ≤ n + H.boundarySwapCount k 0 s +
+      H.boundarySwapCount (n - k) s t + H.boundarySwapCount k t (Nat.choose n 2) := by
+  let B := tailLabels n k
+  let m := Nat.choose n 2
+  have hs : s ≤ Nat.choose n 2 := le_trans hst ht
+  have h0 : H.prefixPotentialAt B k 0 (by omega) = 0 := by
+    simpa [prefixPotentialAt, B] using H.prefixPotential_initial_tail_zero k hk
+  have hm : H.prefixPotentialAt B k m (by omega) = k := by
+    have hm' := H.prefixPotential_final_tail_eq k hk
+    have hfin : (Fin.last m : Fin (m + 1)) = ⟨m, Nat.lt_succ_of_le (Nat.le_refl m)⟩ :=
+      Fin.ext rfl
+    rw [hfin] at hm'
+    simpa [prefixPotentialAt, m, B] using hm'
+  have hfirst := H.prefixPotentialAt_add_le B k 0 s (by omega)
+  have hfirst' : H.prefixPotentialAt B k s hs ≤ H.boundarySwapCount k 0 s := by
+    simpa [h0] using hfirst
+  have hsecond := H.prefixPotential_le_add_length_diff
+    (B := B) (r := k) (R := n - k) (by omega) (⟨s, by omega⟩)
+  have hsecond' : H.prefixPotentialAt B (n - k) s hs ≤
+      H.prefixPotentialAt B k s hs + (n - 2 * k) := by
+    have hdiff : n - k - k = n - 2 * k := by omega
+    simpa [prefixPotentialAt, hdiff] using hsecond
+  have hthird := H.prefixPotentialAt_add_le B (n - k) s (t - s) (by omega)
+  have hthird' : H.prefixPotentialAt B (n - k) t ht ≤
+      H.prefixPotentialAt B (n - k) s hs + H.boundarySwapCount (n - k) s t := by
+    simpa [Nat.add_sub_of_le hst] using hthird
+  have hfourth : H.prefixPotentialAt B k t ht ≤
+      H.prefixPotentialAt B (n - k) t ht := by
+    simpa [prefixPotentialAt] using
+      H.prefixPotential_mono (B := B) (by omega) (⟨t, by omega⟩)
+  have hfifth := H.prefixPotentialAt_add_le B k t (m - t) (by omega)
+  have hfifth' : k ≤ H.prefixPotentialAt B k t ht +
+      H.boundarySwapCount k t m := by
+    have hsum : t + (m - t) = m := Nat.add_sub_of_le ht
+    have hfifthAtM : H.prefixPotentialAt B k m (by omega) ≤
+        H.prefixPotentialAt B k t ht + H.boundarySwapCount k t m := by
+      simpa [hsum] using hfifth
+    rw [hm] at hfifthAtM
+    exact hfifthAtM
+  have hcombined : k ≤ H.boundarySwapCount k 0 s + (n - 2 * k) +
+      H.boundarySwapCount (n - k) s t + H.boundarySwapCount k t m := by
+    calc
+      k ≤ H.prefixPotentialAt B k t ht + H.boundarySwapCount k t m := hfifth'
+      _ ≤ H.prefixPotentialAt B (n - k) t ht + H.boundarySwapCount k t m :=
+        Nat.add_le_add_right hfourth _
+      _ ≤ H.prefixPotentialAt B (n - k) s hs +
+          H.boundarySwapCount (n - k) s t + H.boundarySwapCount k t m := by omega
+      _ ≤ H.prefixPotentialAt B k s hs + (n - 2 * k) +
+          H.boundarySwapCount (n - k) s t + H.boundarySwapCount k t m := by omega
+      _ ≤ H.boundarySwapCount k 0 s + (n - 2 * k) +
+          H.boundarySwapCount (n - k) s t + H.boundarySwapCount k t m := by omega
+  have htwok : 2 * k + (n - 2 * k) = n := by omega
+  calc
+    3 * k = k + 2 * k := by omega
+    _ ≤ (H.boundarySwapCount k 0 s + (n - 2 * k) +
+        H.boundarySwapCount (n - k) s t + H.boundarySwapCount k t m) + 2 * k :=
+      Nat.add_le_add_right hcombined (2 * k)
+    _ = n + H.boundarySwapCount k 0 s +
+        H.boundarySwapCount (n - k) s t + H.boundarySwapCount k t m := by omega
+
+theorem proposition5_iff_subtraction_form (H : SimpleHalfperiod n)
+    (k s t : ℕ) :
+    3 * k - n ≤ H.boundarySwapCount k 0 s +
+        H.boundarySwapCount (n - k) s t + H.boundarySwapCount k t (Nat.choose n 2) ↔
+      3 * k ≤ n + H.boundarySwapCount k 0 s +
+        H.boundarySwapCount (n - k) s t + H.boundarySwapCount k t (Nat.choose n 2) := by
+  rw [Nat.sub_le_iff_le_add]
+  omega
 
 /-- A swap in positions `1,...,k` or `n-k,...,n-1` is `(≤ k)`-critical.
 Positions in the structure are zero-based, so the left position is `p+1`. -/
