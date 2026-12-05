@@ -12,6 +12,19 @@ def AdjacentSwap {α : Type*} (p : ℕ) (before after : List α) : Prop :=
     before = pre ++ [a, b] ++ suffix ∧
     after = pre ++ [b, a] ++ suffix
 
+namespace AdjacentSwap
+
+theorem map {α β : Type*} {p : ℕ} {before after : List α}
+    (h : AdjacentSwap p before after) (f : α → β) :
+    AdjacentSwap p (before.map f) (after.map f) := by
+  rcases h with ⟨pre, a, b, suffix, hp, hb, ha⟩
+  refine ⟨pre.map f, f a, f b, suffix.map f, ?_, ?_, ?_⟩
+  · simpa using hp
+  · simp [hb, List.map_append]
+  · simp [ha, List.map_append]
+
+end AdjacentSwap
+
 /-- A finite simple allowable sequence (halfperiod), represented by its
 permutation states and adjacent swaps. `crossed` records the unordered pair
 swapped at each event in increasing label order. The endpoint and pair-once
@@ -48,6 +61,24 @@ def isCriticalLE (H : SimpleHalfperiod n) (k : ℕ)
 noncomputable def criticalCountLE (H : SimpleHalfperiod n) (k : ℕ) : ℕ := by
   classical
   exact (Finset.univ.filter (H.isCriticalLE k)).card
+
+theorem isCriticalLE_mono (H : SimpleHalfperiod n) {k l : ℕ}
+    (hkl : k ≤ l) {t : Fin (Nat.choose n 2)} :
+    H.isCriticalLE k t → H.isCriticalLE l t := by
+  intro h
+  simp only [isCriticalLE] at h ⊢
+  rcases h with h | h
+  · exact Or.inl (Nat.le_trans h (by omega))
+  · exact Or.inr (Nat.le_trans h (by omega))
+
+theorem criticalCountLE_mono (H : SimpleHalfperiod n) {k l : ℕ}
+    (hkl : k ≤ l) : H.criticalCountLE k ≤ H.criticalCountLE l := by
+  classical
+  unfold criticalCountLE
+  apply Finset.card_le_card
+  intro t ht
+  simp only [Finset.mem_filter, Finset.mem_univ, true_and] at ht ⊢
+  exact H.isCriticalLE_mono hkl ht
 
 end SimpleHalfperiod
 

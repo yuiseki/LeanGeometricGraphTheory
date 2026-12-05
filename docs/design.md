@@ -255,7 +255,10 @@ Three sources give related proofs, with different formalization costs:
 | Ábrego et al. (2008), [Theorem 2 and its proof, §2–3, pp. 2–5](https://www.ifisica.uaslp.br/~gsalazar/RESEARCH/kedgescrkn.pdf) | For any `n`-halfperiod, `N_{≤k} ≥ 3 * choose(k+1,2) + 3 * choose(k-floor(n/3)+1,2) - (k-floor(n/3))*(n mod 3)`. The point-set edge bound follows via pseudoedge/critical-transposition correspondence. | Minimize the whole cumulative vector among halfperiods; prove a minimal sequence has exactly three extreme elements; delete those three to get an `(n-3)`-halfperiod; use Proposition 5 to count the three intervening blocks. | This is the best shared foundation for C1, later C2, and a finite combinatorial M1 encoding. It is discrete and avoids geometric point motion. For `n=28, k≤8`, its correction terms are zero and yield C1. |
 | Ábrego et al. (2011), [Theorem 9, §3, pp. 7–8](https://arxiv.org/pdf/math/0608610v2) | Same classical bound in the rectilinear setting, as the zero-correction range of inequality (2). | Lemma 8 reduces by halving-ray motion to triangular convex hull; count `3+6k` hull-incident edges and induct after deleting the hull triangle. | Geometrically transparent, but requires a continuous-motion/order-type mutation theory and a comparison of cumulative edge vectors across each mutation. The combinatorial route avoids these obligations. |
 
-The implementation priority is therefore the 2008 halfperiod proof. The 2004
+The implementation priority is therefore the full 2008 Theorem 2, not only
+the zero-correction C1 range. For `n=28`, its recurrence gives the classical
+range through halfperiod index `k=11`, corresponding to point-set values
+`L₀,...,L₁₁`; it does not give the 2011 strengthening `L₁₂=314`. The 2004
 Theorem 10 is an independent proof of the classical base inequality and a
 cross-check of indexing; the 2011 Theorem 9 gives the geometric alternative,
 but will not be the initial formalization route.
@@ -270,7 +273,7 @@ yet imply any lower bound. In particular, the `every_pair_swaps_once` field is
 part of the reduced-word halfperiod specification; the adjacent-swap and
 endpoint properties are not yet used to derive it.
 
-The exact halfperiod proof obligations are:
+The exact halfperiod proof obligations for the 2008 Theorem 2 are:
 
 1. Define a finite `n`-halfperiod as a sequence of `choose n 2 + 1`
    permutations, with identity/reversal endpoints, adjacent swaps, and each
@@ -298,6 +301,28 @@ The exact halfperiod proof obligations are:
    disjoint and their swaps commute, so they can be linearly ordered without
    changing any pair's smaller-side count. This is the required one-way
    reduction; do not prove a halfperiod-to-point-set realization theorem.
+
+### Theorem 2 implementation status (updated 2026-12-06)
+
+The halfperiod interface remains a specification: `every_pair_swaps_once` is
+currently a structure field, and the projection-sweep construction from a
+point set has not been implemented. This update adds two proved helper
+results in `AllowableSequence.lean`: applying any label map to both sides of
+an adjacent swap preserves the adjacent-swap relation, and
+`criticalCountLE` is monotone in its threshold. These are local facts only;
+they do not prove start-position change, deletion of labels, or a lower
+bound.
+
+The following core 2008 arguments remain unformalized and are the immediate
+work queue: (i) a cyclic/start-position representation and its reindexing
+lemmas, (ii) deletion of three labels with the induced `(n-3)`-halfperiod
+and exact critical-swap accounting, (iii) Proposition 5's three-block
+inequality, (iv) the cumulative-vector minimality argument and Lemma 4's
+exactly-three-extremes conclusion, (v) the recurrence and induction proving
+Theorem 2, and (vi) a one-way projection-sweep construction from a point set
+with proof that point-set edge levels correspond to critical swaps. No
+Theorem 2 bound `L₀,...,L₁₁` is claimed proved by this repository yet. The
+2011 `L₁₂=314` strengthening remains explicitly out of scope.
 
 The 2008 paper states its circular-sequence/halfperiod correspondence as
 Goodman–Pollack's theorem and then uses generalized configurations. Our Lean
