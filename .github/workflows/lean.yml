@@ -1,0 +1,14 @@
+name: Lean CI
+on:
+  push:
+  pull_request:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: leanprover/lean-action@v1
+      - name: No unfinished proofs or custom axioms
+        run: |
+          if grep -R -nE '\b(sorry|admit)\b' LeanGeometricGraphTheory LeapsInBounds LeanGeometricGraphTheory.lean; then exit 1; fi
+          if grep -R -nE '^\s*((private|protected|noncomputable)\s+)*axiom\s' LeanGeometricGraphTheory LeapsInBounds; then exit 1; fi

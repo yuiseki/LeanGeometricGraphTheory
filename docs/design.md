@@ -1,0 +1,82 @@
+# Design and Stage 0 record
+
+## Approved scope
+
+This library implements only the reductions needed to turn outcomes of the
+K28 M1/M2/M3 investigations into Lean statements. The approved mission is
+`rectilinear-crossing-k28-M0` in LeanYuisekinLeftToSolve, approved by the
+independent Audit Agent in PR #4 and marked READY at source commit
+`af53ac140616000be7f7573a59d430d3c8dda630`. The mission's dependent-document
+hash was checked by `scripts/check_ready.py check` (8 missions checked, no
+errors) on 2026-12-05.
+
+This repository does not decide between 7233 and 7234. Only one-way
+reductions from realizable point sets to combinatorial objects are required;
+realizability of abstract objects and general oriented-matroid theory are
+out of scope.
+
+## Dependency boundary
+
+- LeanComputationalGeometry owns `Point2D`, `orient`, `NoThreeCollinear`,
+  `orderType`, point-set crossings, `ek`, `ekLe`, the crossing identity,
+  hulls, and triangulations. This library consumes these APIs and does not
+  modify that repository.
+- This library owns the bridges to the copied Leaps statements, acyclic
+  uniform rank-3 sign maps, the point-set-to-sign-map reduction, lower-bound
+  hypotheses and uniqueness arithmetic, and M1/M2/M3 interfaces.
+- Leaps in Bounds is not a Lake dependency: its trusted statements are at
+  `962d70e853bd153cf2ac43e1d198bb0f1b79c2c0` and use Lean `v4.36.0`, while
+  LeanComputationalGeometry is pinned to `4b1c929238ea582d956a5de8214277f9c467db0a`
+  and Lean `v4.35.0`. The declarations will be copied verbatim with file and
+  commit provenance. A small separate v4.36.0 compatibility project will
+  compare expanded propositions with `Iff.rfl`.
+
+## Mathematical representation
+
+For each finite `n`, an abstract order type is a sign map on triples of
+indices satisfying alternation, uniformity, the three-term
+Grassmann--Plucker relations, and acyclicity. Acyclicity excludes positive
+circuits; in rank 3 and the uniform case it is stated on every four-element
+subset as in the approved mission. Isomorphisms are relabellings and global
+sign negation only. Single-element reorientation is excluded.
+
+The proof direction is from a point placement in general position to its
+order type. No converse or abstract realizability result is assumed.
+
+## Stage 0 tasks and stopping rules
+
+1. Formalize the GP/crossing bridge and check copied Leaps statements on
+   their original toolchain.
+2. Define the acyclic uniform sign-map object, prove that a point-set order
+   type satisfies its axioms, and connect its edge counts to the existing
+   point-set `ek`/`ekLe` definitions.
+3. Prove the uniqueness arithmetic for the vector `b` from the recorded
+   `L_0,...,L_12` hypotheses and `crossings_add_sum_ek`.
+4. State and prove the M1/M2/M3 interfaces without `axiom` or `sorry`.
+5. Time the exact point-count/checking computation on a small configuration
+   (`n=12` or `13`); do not start the `n=28` computation until the requester
+   approves an extrapolation.
+
+Stage 0 is capped at 10 CPU-hours. Every computational/build command is run
+under `MemoryMax=8G`, `MemorySwapMax=0`, `CPUQuota=400%`. If the uniqueness
+arithmetic does not match the sourced bounds, stop. If the full-count kernel
+computation appears infeasible, report the measurement; do not use
+`native_decide` or an unverified oracle.
+
+## Status
+
+Repository bootstrap and API reconnaissance are in progress. No headline
+mathematical theorem is claimed yet. Each proved result, its `#print axioms`
+output, clean build result, and commit SHA will be appended here as the
+corresponding milestone is completed.
+
+### Bootstrap verification (2026-12-05)
+
+- `lake update` resolved the declared dependency to LeanComputationalGeometry
+  `4b1c929238ea582d956a5de8214277f9c467db0a` and Mathlib
+  `56a005855ea17e0b0958f73ec801ae140b0a1679`.
+- The default `lake build` succeeded from this clean package bootstrap (2,907
+  jobs, including the pinned library's imported modules).
+- The copied Leaps statement file currently has the same SHA-256 as the source
+  at the recorded Leaps commit: `442eefac4cf7425b1e095101c0184b6b803e721fc99c50bc69c103d0b149bdea`.
+- No new mathematical theorem is claimed by this bootstrap.
