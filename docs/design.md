@@ -65,9 +65,9 @@ computation appears infeasible, report the measurement; do not use
 
 ## Status
 
-Stage 0 is in progress and incomplete. No result about
-`LowerBound 28 7233`, `LowerBound 28 7234`, or `UpperBound 28 7234` is claimed.
-The current state and exact proved declarations are recorded below.
+Stage 0 remains incomplete because Milestone C has not started. Milestones A
+and B are complete. The result `UpperBound 28 7234` is proved below; no result
+about `LowerBound 28 7233` or `LowerBound 28 7234` is claimed.
 
 ### Bootstrap verification (2026-12-05)
 
@@ -127,7 +127,7 @@ lower bounds plus weighted sum `9690` force the vector exactly. The source is
 coefficients and constant. `k28_cumulative_summation_identity` formalizes the
 conversion from the point-set crossing identity to the cumulative counts.
 
-### Stage 0, item 6 timing
+### Stage 0, item 6 timing before Milestone B approval
 
 `research/SmallWitnessTiming.lean` checks the general-position predicate and
 the exact crossing count for 12 integer points on the parabola, using the
@@ -139,12 +139,11 @@ after 3.32 seconds; raising `maxRecDepth` to 10,000 allowed the proof to finish.
 Scaling only the observed CPU time by `C(28,4)/C(12,4) = 20475/495` gives a
 rough estimate of 619 seconds (about 10.3 minutes) for the crossing-count
 part, before general-position checking. This is a polynomial extrapolation,
-not a measurement. Memory growth is uncertain; a naive same-factor estimate
-would exceed the 8 GiB cap, so the `n=28` computation has not been started.
-Under the mission's stop condition, it awaits the requester's approval after
-review of this estimate.
+not a measurement. This estimate was recorded before the requester approved
+the `n=28` run. The approved run used the split computation documented under
+Milestone B below.
 
-## Stage 0 milestone status (2026-12-05)
+## Milestone A status at completion (2026-12-05)
 
 Completed work includes the following:
 
@@ -173,7 +172,65 @@ axiom dependencies). The v4.36 compatibility script and timing source are
 reproducible using the commands in their adjacent documentation. All milestone
 commits are pushed to `origin/main`.
 
-Milestone A is complete. Milestones B and C remain unstarted: the n=28
-certificate computation and the proof of the `L_k` point-set inequalities
-have not been run or attempted. Stage 0 remains within its 10 CPU-hour cap;
-this work did not run the n=28 computation or begin Milestone C.
+### Milestone B, item 6 (2026-12-05)
+
+Completed `UpperBound 28 7234` in
+`LeanGeometricGraphTheory/K28UpperBound.lean` using the points in the fixed
+Leaps in Bounds certificate at commit
+`962d70e853bd153cf2ac43e1d198bb0f1b79c2c0`. The certificate is preserved as
+`research/rectilinear-crossing-28-upper-7234.yml`; its SHA-256 is
+`145a342b86b07a43c4eed3011772a9bd7bc0eeb40a4efc96e416fa49e4e4e955`.
+The archived source file is
+[`best028.asc`](https://web.archive.org/web/2022id_/http://www.ist.tugraz.at/staff/aichholzer/research/rp/triangulations/crossing/data/best028.asc),
+from Aichholzer's [Rectilinear Crossing Number project page](http://www.ist.tugraz.at/staff/aichholzer/research/rp/triangulations/crossing/).
+
+`Best028Data.lean` proves the integer checker accepts general position and
+proves injectivity before translating the witness to Leaps' coordinate type.
+For the crossing count, `countI_eq_sum_by_first_two` partitions the verified
+`countI` over the first two indices of each increasing quadruple. The 28
+`Best028PairRowXX.lean` modules each prove one first-index row; each row checks
+its second-index chunks with kernel `decide`. `K28UpperBound.lean` adds the
+row values and connects the exact result `countI best028 = 7234` through
+`crossings_eq_countI` and `leaps_crossings_eq` to the copied statement
+`UpperBound 28 7234`. This uses neither `native_decide` nor an unverified
+computation.
+
+The independent checker `research/recount_k28.py` uses integer orientation
+determinants, first confirms the coordinates match both the preserved YAML
+and the Lean witness source, checks all 3,276 triples for non-collinearity,
+and tests the three possible crossing pairings for all 20,475 four-element
+subsets. It reports 28 distinct points and exactly 7,234 crossings; its
+output is saved in `research/K28IndependentRecount.txt`.
+
+All commands ran inside the configured 8 GiB, no-swap, 400% CPU cgroup. The
+successful row-module build used 386.43 seconds user CPU and 100.89 seconds
+system CPU (7:46.71 elapsed), with 4,697,256 KiB maximum RSS. The complete
+Milestone B work is well below the additional 10 CPU-hour allowance. A
+monolithic expansion approached the memory limit and was stopped before the
+cap; the split kernel proof completed under the limit.
+
+The `Axioms` target prints `upperBound_28_7234` dependencies as
+`[propext, Classical.choice, Quot.sound]`, within the approved standard axiom
+set. The same target continues to audit the Milestone A declarations.
+
+Reproduce the split kernel checks and independent recount from the repository
+root with:
+
+```sh
+systemd-run --user --scope -q -p MemoryMax=8G -p MemorySwapMax=0 -p CPUQuota=400% -- \
+  bash -c 'python3 research/generate_k28_row_modules.py && python3 research/generate_k28_upper.py && bash research/build_k28_rows.sh && lake build'
+systemd-run --user --scope -q -p MemoryMax=8G -p MemorySwapMax=0 -p CPUQuota=400% -- \
+  python3 research/recount_k28.py
+```
+
+`lake build` also builds `Axioms`, which prints the new declaration's axiom
+dependencies.
+
+## Stage 0 status
+
+Milestones A and B are complete. Milestone C has not started: no proof of the
+point-set `L_0, ..., L_12` inequalities and no lower-bound theorem is claimed.
+The repository proves the upper bound 7,234 only and does not decide whether
+the rectilinear crossing number is 7,233 or 7,234. The Stage 0 cap remains 10
+CPU-hours total; the separately authorized Milestone B computation stayed
+within its additional 10 CPU-hour limit.

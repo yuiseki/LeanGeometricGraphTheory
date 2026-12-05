@@ -16,9 +16,13 @@ It does not decide whether the rectilinear crossing number is 7233 or 7234.
 - The Leaps in Bounds statements are copied with provenance; Leaps itself is
   not a dependency because it uses Lean `v4.36.0`.
 
-Milestone A of Stage 0 is complete: the point-set uniqueness reduction and
-the M1/M2/M3 interfaces are formalized. The recorded `(<= k)`-edge inequalities
-remain assumptions for the M1/M3 interfaces; their proof belongs to
-Milestone C. No `n = 28` certificate computation has been run.
+Milestones A and B of Stage 0 are complete. In particular,
+`LeanGeometricGraphTheory.upperBound_28_7234` proves the pinned Aichholzer
+28-point witness has general position and at most 7,234 crossings. The exact
+checker uses split kernel computations, with no `native_decide` or extra
+axioms. The recorded `(<= k)`-edge inequalities remain assumptions for the
+M1/M3 interfaces; their proof belongs to Milestone C, which has not started.
+This repository still does not determine whether the crossing number is 7,233
+or 7,234.
 
 See [`docs/design.md`](docs/design.md) for the module boundary and status.

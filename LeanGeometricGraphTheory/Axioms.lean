@@ -2,6 +2,7 @@ import LeanGeometricGraphTheory.LeapsBridge
 import LeanGeometricGraphTheory.AbstractOrderType
 import LeanGeometricGraphTheory.K28Arithmetic
 import LeanGeometricGraphTheory.K28Interfaces
+import LeanGeometricGraphTheory.K28UpperBound
 
 #print axioms LeanGeometricGraphTheory.leaps_generalPosition_iff
 #print axioms LeanGeometricGraphTheory.leaps_mem_crossingPairs_iff
@@ -35,3 +36,4 @@ import LeanGeometricGraphTheory.K28Interfaces
 #print axioms LeanGeometricGraphTheory.m1_lowerBound_7234
 #print axioms LeanGeometricGraphTheory.m2_target_iff_euclidean
 #print axioms LeanGeometricGraphTheory.m3_lowerBound_7234
+#print axioms LeanGeometricGraphTheory.upperBound_28_7234
